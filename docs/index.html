@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="description" content="Meet Dragon Browser — a customizable desktop browser for Windows, macOS and Linux.">
+<title>Dragon Browser — Browse with fire</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#14141b;--line:#292932;--red:#ff343d;--muted:#aaaab6;--white:#f7f7fa}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#4b111b 0,transparent 42%),var(--bg);color:var(--white);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1100px,calc(100% - 40px));margin:auto}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.12em}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#ff6268,#b90e22);display:grid;place-items:center;font-size:23px;font-weight:950;box-shadow:0 8px 28px #ff263b40}.nav{display:flex;gap:25px;color:#c5c5cf;font-size:14px}.nav a:hover{color:white}
+.hero{text-align:center;padding:100px 0 82px}.eyebrow{color:#ff747b;text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:800}.hero h1{font-size:clamp(48px,8vw,86px);line-height:1.02;letter-spacing:-.065em;margin:18px 0}.hero h1 span{color:var(--red)}.hero p{max-width:640px;margin:0 auto;color:#b7b7c2;font-size:18px}.actions{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin-top:32px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:10px;font-weight:750;border:1px solid var(--line);background:#17171f}.btn.primary{background:var(--red);border-color:var(--red);color:white;box-shadow:0 8px 30px #ff343d35}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.fine{color:#858592;font-size:12px;margin-top:17px}
+.preview{margin:0 auto 90px;max-width:900px;border:1px solid #3a3038;border-radius:18px;background:linear-gradient(135deg,#1a1118,#111119);padding:12px;box-shadow:0 30px 90px #0009}.browser{border:1px solid #37313a;border-radius:11px;overflow:hidden;background:#101016}.bar{height:42px;background:#1c1b23;display:flex;align-items:center;gap:7px;padding:0 14px}.dot{width:8px;height:8px;border-radius:50%;background:#ff555d}.address{margin-left:14px;border-radius:7px;background:#101016;color:#8c8c98;padding:5px 16px;font-size:12px;flex:1}.screen{min-height:245px;display:grid;place-items:center;text-align:center;padding:30px;background:radial-gradient(ellipse at center,#3a101a 0,transparent 60%)}.screen strong{font-size:clamp(28px,5vw,48px);letter-spacing:.18em}.screen small{display:block;color:#a5a0aa;letter-spacing:.25em;font-size:10px;margin-top:7px}
+section{padding:35px 0 70px}h2{text-align:center;font-size:34px;letter-spacing:-.04em;margin:0 0 12px}.sub{text-align:center;color:var(--muted);margin:0 auto 32px;max-width:650px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:linear-gradient(145deg,#17171f,#111117);border:1px solid var(--line);border-radius:15px;padding:23px}.card .symbol{font-size:25px}.card h3{margin:10px 0 5px}.card p{color:var(--muted);font-size:14px;margin:0}
+.downloads{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.download{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}.download h3{margin:0 0 4px}.download p{color:var(--muted);font-size:13px;min-height:42px}.download .btn{width:100%;margin-top:8px}.tag{display:inline-block;color:#ff9297;background:#ff343d18;border:1px solid #ff343d40;border-radius:30px;padding:3px 9px;font-size:11px;margin-bottom:12px}
+footer{border-top:1px solid #ffffff15;padding:28px 0;color:#8e8e9b;font-size:13px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:760px){.grid,.downloads{grid-template-columns:1fr}.hero{padding:75px 0 60px}.nav{gap:12px;font-size:12px}.preview{margin-bottom:55px}.screen{min-height:180px}}@media(max-width:420px){.nav a:nth-child(2){display:none}.wrap{width:calc(100% - 28px)}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="#"><span class="mark">D</span><span>DRAGON BROWSER</span></a><nav class="nav"><a href="#features">Features</a><a href="#downloads">Downloads</a><a href="https://github.com/David2637/Dragon-browser">GitHub ↗</a></nav></header>
+<main>
+<div class="wrap">
+<section class="hero"><div class="eyebrow">Dragon Software presents</div><h1>Browse with <span>fire.</span></h1><p>A desktop browser with a bold look and room to make it your own. Explore the Dragon Browser project and get the build for your computer.</p><div class="actions"><a class="btn primary" href="#downloads">Get Dragon Browser ↓</a><a class="btn" href="https://github.com/David2637/Dragon-browser">Explore on GitHub ↗</a></div><div class="fine">Available for Windows · macOS · Linux</div></section>
+<div class="preview"><div class="browser"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="address">Search or enter website address</div></div><div class="screen"><div><strong>DRAGON</strong><small>BROWSE WITH FIRE.</small></div></div></div></div>
+<section id="features"><h2>Make it yours.</h2><p class="sub">A customizable browser project designed to give your desktop browsing a distinct Dragon look.</p><div class="grid">
+<article class="card"><div class="symbol">▣</div><h3>Tabbed browsing</h3><p>Keep pages organised with tabs and a familiar address and search bar.</p></article>
+<article class="card"><div class="symbol">✦</div><h3>Customise Studio</h3><p>Personalise the look with colours, backgrounds, sounds and theme packs.</p></article>
+<article class="card"><div class="symbol">♡</div><h3>Your browser basics</h3><p>Access bookmarks, browsing history and a customisable start page.</p></article>
+</div></section>
+<section id="downloads"><h2>Choose your Dragon.</h2><p class="sub">Pick your operating system. The download links open the project's latest published releases or build workflows.</p><div class="downloads">
+<article class="download"><span class="tag">Windows 10 / 11</span><h3>Windows</h3><p>Installer for compatible 64-bit Windows PCs.</p><a class="btn primary" href="https://github.com/David2637/Dragon-browser/actions/workflows/build-windows.yml">Windows builds ↗</a></article>
+<article class="download"><span class="tag">Intel & Apple silicon</span><h3>macOS</h3><p>DMG installer and ZIP app archive for Mac.</p><a class="btn primary" href="https://github.com/David2637/Dragon-browser/actions/workflows/build-macos.yml">macOS builds ↗</a></article>
+<article class="download"><span class="tag">AppImage / Debian</span><h3>Linux</h3><p>Portable AppImage and Debian package builds.</p><a class="btn primary" href="https://github.com/David2637/Dragon-browser/actions/workflows/build-linux.yml">Linux builds ↗</a></article>
+</div><p class="fine" style="text-align:center">Build downloads are provided by GitHub Actions and may require signing in to GitHub. Only download builds marked successful.</p></section>
+</div>
+</main>
+<footer><div class="wrap foot"><span>© Dragon Software · Dragon Browser</span><span><a href="https://github.com/David2637/Dragon-browser">Source code on GitHub ↗</a> · Early development project</span></div></footer>
+</body></html>
