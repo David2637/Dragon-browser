@@ -5,6 +5,16 @@ let tabs=[],activeId=null,nextId=1;
 let bookmarks=JSON.parse(localStorage.getItem("dragon-bookmarks")||"[]");
 let historyItems=JSON.parse(localStorage.getItem("dragon-history")||"[]");
 let customSounds={},activeAudio=null;
+const defaultAccessibility={fontSize:"normal",highContrast:false,reducedMotion:false,underlinedLinks:false,strongFocus:true};
+let accessibility={...defaultAccessibility,...JSON.parse(localStorage.getItem("dragon-accessibility")||"{}")};
+function applyAccessibility(){
+ document.documentElement.style.setProperty("--access-font-size",({small:"14px",normal:"16px",large:"19px",largest:"22px"})[accessibility.fontSize]||"16px");
+ document.body.classList.toggle("access-high-contrast",!!accessibility.highContrast);
+ document.body.classList.toggle("access-reduced-motion",!!accessibility.reducedMotion);
+ document.body.classList.toggle("access-underlined-links",!!accessibility.underlinedLinks);
+ document.body.classList.toggle("access-strong-focus",!!accessibility.strongFocus);
+}
+function saveAccessibility(){localStorage.setItem("dragon-accessibility",JSON.stringify(accessibility));applyAccessibility()}
 
 function normalise(v){v=v.trim();if(!v)return null;if(/^(https?:\/\/|file:\/\/)/i.test(v))return v;if(/^[\w.-]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(v))return "https://"+v;return "https://www.google.com/search?q="+encodeURIComponent(v)}
 function current(){return tabs.find(t=>t.id===activeId)}
@@ -55,7 +65,21 @@ async function publishTheme(){try{const t=JSON.parse(localStorage.getItem("drago
 function renderSettings(){
  const platform=window.dragon?.platform;
  const uninstallCard=platform==="win32"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">Remove Dragon Browser from this Windows PC. You will be asked to confirm before the Windows uninstaller opens. Some personal browser data may remain on the device.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:platform==="linux"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">For the Debian/Ubuntu package, this opens your system authorisation prompt and removes Dragon Browser. For the portable AppImage, it opens the folder so you can delete the AppImage file yourself.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:platform==="darwin"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">Move Dragon Browser from your Applications folder to the macOS Trash. Your personal browser data may remain on this Mac.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:"";
- $("pagePanel").innerHTML=`<h2>Settings</h2><div class="card"><h3>Search</h3><p class="subtext">Dragon currently uses Google for searches typed into the address bar.</p></div><div class="card"><h3>Privacy and security</h3><p class="subtext">This is an early project build. Do not use it for sensitive browsing until security, sandboxing, updates and privacy controls have been fully reviewed.</p></div>${isElectron?uninstallCard:""}`;
+ $("pagePanel").innerHTML=`<h2>Settings</h2>
+ <div class="card"><h3>Accessibility</h3><p class="subtext">Adjust Dragon Browser to make it easier to read and use. These preferences are saved on this device.</p>
+ <label class="field" for="accessFontSize">Text size<select id="accessFontSize"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option><option value="largest">Largest</option></select></label>
+ <label class="field"><span><input id="accessHighContrast" type="checkbox"> High contrast mode</span><span class="subtext">Use stronger contrast throughout browser controls.</span></label>
+ <label class="field"><span><input id="accessReducedMotion" type="checkbox"> Reduce motion</span><span class="subtext">Reduce animations and transitions.</span></label>
+ <label class="field"><span><input id="accessUnderlinedLinks" type="checkbox"> Underline links</span><span class="subtext">Make links easier to identify.</span></label>
+ <label class="field"><span><input id="accessStrongFocus" type="checkbox"> Strong keyboard focus indicator</span><span class="subtext">Show a bright outline around the control selected by keyboard.</span></label>
+ <div class="actions"><button class="secondary" id="resetAccessibility">Reset accessibility settings</button></div></div>
+ <div class="card"><h3>Search</h3><p class="subtext">Dragon currently uses Google for searches typed into the address bar.</p></div><div class="card"><h3>Privacy and security</h3><p class="subtext">This is an early project build. Do not use it for sensitive browsing until security, sandboxing, updates and privacy controls have been fully reviewed.</p></div>${isElectron?uninstallCard:""}`;
+ $("accessFontSize").value=accessibility.fontSize;
+ for(const [id,key] of [["accessHighContrast","highContrast"],["accessReducedMotion","reducedMotion"],["accessUnderlinedLinks","underlinedLinks"],["accessStrongFocus","strongFocus"]]){
+  $(id).checked=!!accessibility[key];$(id).onchange=()=>{accessibility[key]=$(id).checked;saveAccessibility()};
+ }
+ $("accessFontSize").onchange=()=>{accessibility.fontSize=$("accessFontSize").value;saveAccessibility()};
+ $("resetAccessibility").onclick=()=>{accessibility={...defaultAccessibility};saveAccessibility();renderSettings()};
  const uninstallButton=$("uninstallDragon");
  if(uninstallButton)uninstallButton.onclick=async()=>{
   const prompt=platform==="linux"?"Continue to the Linux uninstall steps? If this is the AppImage version, you will need to delete its file yourself.":platform==="darwin"?"Move Dragon Browser.app to the Trash? Your browser data may remain.":"Are you sure you want to uninstall Dragon Browser?";
@@ -71,4 +95,5 @@ $("bookmarkCurrent").onclick=()=>{const t=current();if(t?.url&&!bookmarks.some(x
 document.querySelectorAll(".side[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll(".speed-dial button").forEach(b=>b.onclick=()=>navigate(b.dataset.url));
 window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="l"){$("address").focus();$("address").select()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="t"){e.preventDefault();createTab();sound("tab")}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="w"){e.preventDefault();closeTab(activeId)}if(e.key.length===1&&!e.ctrlKey&&!e.metaKey)sound("key")});
 const saved=localStorage.getItem("dragon-active-theme");if(saved){try{loadTheme(JSON.parse(saved))}catch{}}
+applyAccessibility();
 createTab();
