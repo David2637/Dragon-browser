@@ -1,5 +1,5 @@
-const {app,BrowserWindow,session,ipcMain,Notification}=require("electron");
-const https=require("node:https");
+const {app,BrowserWindow,session,ipcMain,dialog}=require("electron");
+const {autoUpdater}=require("electron-updater");
 const path=require("node:path");
 const fs=require("node:fs");
 const {spawn}=require("node:child_process");
@@ -24,40 +24,76 @@ function createSplash(){
   return splash;
 }
 
-function checkForBuildUpdate(){
-  if(!app.isPackaged) return;
-  const workflow=process.platform==="win32"?"build-windows.yml":process.platform==="darwin"?"build-macos.yml":process.platform==="linux"?"build-linux.yml":null;
-  if(!workflow) return;
-  let installedCommit="local";
-  try{
-    const info=JSON.parse(fs.readFileSync(path.join(__dirname,"build-info.json"),"utf8"));
-    installedCommit=info.commit||"local";
-  }catch(_){return;}
-  if(installedCommit==="local") return;
-  const endpoint="https://api.github.com/repos/David2637/Dragon-browser/actions/workflows/"+workflow+"/runs?status=success&per_page=1";
-  const req=https.get(endpoint,{headers:{"User-Agent":"Dragon-Browser-Updater","Accept":"application/vnd.github+json"}},res=>{
-    let data="";
-    res.setEncoding("utf8");
-    res.on("data",chunk=>data+=chunk);
-    res.on("end",()=>{
-      if(res.statusCode!==200) return;
-      try{
-        const run=JSON.parse(data).workflow_runs?.[0];
-        if(!run?.head_sha||run.head_sha===installedCommit) return;
-        if(globalThis.dragonLastNotifiedCommit===run.head_sha) return;
-        globalThis.dragonLastNotifiedCommit=run.head_sha;
-        const notice=new Notification({
-          title:"Dragon Browser update available",
-          body:"A newer successful Dragon Browser build is ready. Select this notification to download it from GitHub."
-        });
-        notice.on("click",()=>shell.openExternal(run.html_url||"https://github.com/David2637/Dragon-browser/actions"));
-        notice.show();
-      }catch(_){}
-    });
-  });
-  req.setTimeout(10000,()=>req.destroy());
-  req.on("error",()=>{});
+
+const UPDATE_REMINDER_MS=24*60*60*1000;
+const updatePrefsPath=()=>path.join(app.getPath("userData"),"update-prefs.json");
+let availableUpdate=null;
+let updatePromptOpen=false;
+let updateReminderTimer=null;
+
+function readUpdatePrefs(){
+  try{return JSON.parse(fs.readFileSync(updatePrefsPath(),"utf8"))||{};}catch(_){return {};}
 }
+function writeUpdatePrefs(prefs){
+  try{fs.mkdirSync(path.dirname(updatePrefsPath()),{recursive:true});fs.writeFileSync(updatePrefsPath(),JSON.stringify(prefs));}catch(_){}
+}
+function scheduleUpdateReminder(){
+  if(updateReminderTimer)clearTimeout(updateReminderTimer);
+  const remindAt=Number(readUpdatePrefs().remindAt||0);
+  if(!remindAt)return;
+  const delay=Math.max(1000,remindAt-Date.now());
+  updateReminderTimer=setTimeout(()=>{if(availableUpdate)promptForUpdate(availableUpdate);else checkForUpdates();},delay);
+}
+async function promptForUpdate(info){
+  if(!info||updatePromptOpen||!app.isReady())return;
+  const remindAt=Number(readUpdatePrefs().remindAt||0);
+  if(remindAt>Date.now()){scheduleUpdateReminder();return;}
+  updatePromptOpen=true;
+  try{
+    const version=info.version||"new version";
+    const choice=await dialog.showMessageBox({
+      type:"info",
+      title:"Dragon Browser update available",
+      message:"A Dragon Browser update is available.",
+      detail:"Version "+version+" is ready. Would you like to download and install it? Dragon Browser will remain installed and your browser data and settings will be kept.",
+      buttons:["Download update","Update later"],
+      defaultId:0,
+      cancelId:1,
+      noLink:true
+    });
+    if(choice.response===0){
+      writeUpdatePrefs({remindAt:0});
+      if(updateReminderTimer)clearTimeout(updateReminderTimer);
+      autoUpdater.downloadUpdate().catch(()=>{});
+    }else{
+      writeUpdatePrefs({remindAt:Date.now()+UPDATE_REMINDER_MS});
+      scheduleUpdateReminder();
+    }
+  }finally{updatePromptOpen=false;}
+}
+function checkForUpdates(){
+  if(!app.isPackaged)return;
+  if(process.platform==="linux"&&!process.env.APPIMAGE)return;
+  autoUpdater.checkForUpdates().catch(()=>{});
+}
+autoUpdater.autoDownload=false;
+autoUpdater.autoInstallOnAppQuit=true;
+autoUpdater.on("update-available",info=>{availableUpdate=info;promptForUpdate(info);});
+autoUpdater.on("update-not-available",()=>{availableUpdate=null;});
+autoUpdater.on("update-downloaded",async info=>{
+  const choice=await dialog.showMessageBox({
+    type:"info",
+    title:"Dragon Browser update downloaded",
+    message:"Your update is ready to install.",
+    detail:"Restart Dragon Browser now to finish installing version "+(info.version||"the new version")+". Your browser will remain installed.",
+    buttons:["Restart now","Restart later"],
+    defaultId:0,
+    cancelId:1,
+    noLink:true
+  });
+  if(choice.response===0)autoUpdater.quitAndInstall();
+});
+autoUpdater.on("error",error=>{console.error("Dragon Browser updater:",error?.message||error);});
 
 function createWindow(){
   const splash=createSplash();
@@ -113,8 +149,8 @@ ipcMain.handle("dragon:uninstall",()=>{
 app.whenReady().then(()=>{
   session.defaultSession.setPermissionRequestHandler((_wc,permission,callback)=>callback(["fullscreen","media","geolocation","notifications"].includes(permission)));
   createWindow();
-  setTimeout(checkForBuildUpdate,15000);
-  setInterval(checkForBuildUpdate,6*60*60*1000);
+  setTimeout(()=>{checkForUpdates();scheduleUpdateReminder();},20000);
+  setInterval(checkForUpdates,6*60*60*1000);
   app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow()});
 });
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
