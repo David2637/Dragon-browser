@@ -75,3 +75,8 @@ Visit the Dragon Browser website: https://david2637.github.io/Dragon-browser/ . 
 Packaged desktop builds check GitHub for the latest successful build for the same operating system when the browser starts and every six hours. If a newer successful build is available, Dragon Browser shows a desktop notification that opens the matching GitHub Actions run, where you can download the installer. Updates are detected and announced; they are not silently installed. GitHub Actions artifacts are temporary and currently expire after 14 days.
 
 Desktop update checks compare the installed source commit with the latest successful operating-system build on the repository's `main` branch.
+
+
+## Automatic in-app updates
+
+New desktop builds are published as a rolling GitHub Release after all three desktop build jobs succeed. Dragon Browser checks the release on startup and every six hours. When an update is available, it asks before downloading. Choosing **Update later** downloads nothing and asks again after 24 hours. Choosing **Download update** downloads it; when ready, the browser asks to restart and install. The installer updates the existing app and is configured to preserve the user's browser profile. Linux automatic updates are enabled for the AppImage build; the Debian package must be updated through its package installer. macOS automatic updates require a properly signed app build.
