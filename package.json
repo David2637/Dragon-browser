@@ -59,6 +59,19 @@
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "uninstallDisplayName": "Dragon Browser"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Network;WebBrowser;",
+      "artifactName": "Dragon-Browser-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "packageName": "dragon-browser",
+      "synopsis": "Dragon Browser",
+      "description": "A customizable desktop web browser from Dragon Software."
     }
   }
 }
