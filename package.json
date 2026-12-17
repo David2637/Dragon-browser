@@ -26,9 +26,38 @@
   "build": {
     "appId": "com.dragon.browser",
     "productName": "Dragon Browser",
-    "directories": {"output": "release"},
-    "files": ["index.html", "src/**/*", "electron/**/*", "package.json"],
-    "win": {"target": [{"target": "nsis", "arch": ["x64"]}], "artifactName": "Dragon-Browser-Setup-${version}.${ext}"},
-    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true}
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "src/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Dragon-Browser-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dragon Browser",
+      "menuCategory": "Dragon Software",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "uninstallDisplayName": "Dragon Browser"
+    }
   }
 }
