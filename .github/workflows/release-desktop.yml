@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: dragon-desktop-release
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build ${{ matrix.platform }}
