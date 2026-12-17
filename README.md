@@ -63,3 +63,8 @@ The automated macOS workflow builds both architectures. These builds are not sig
 ## Automated macOS build
 
 GitHub Actions builds the macOS DMG and ZIP on pushes to `main`. Open the Actions tab, select **Build Dragon Browser for macOS**, open the latest successful run, and download the `Dragon-Browser-macOS` artifact. Artifacts are retained for 14 days.
+
+
+## Official website
+
+Visit the Dragon Browser website: https://david2637.github.io/Dragon-browser/ . The site is published from the `docs/` folder using GitHub Pages.
