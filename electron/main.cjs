@@ -1,4 +1,5 @@
-const {app,BrowserWindow,session,ipcMain}=require("electron");
+const {app,BrowserWindow,session,ipcMain,Notification}=require("electron");
+const https=require("node:https");
 const path=require("node:path");
 const fs=require("node:fs");
 const {spawn}=require("node:child_process");
@@ -21,6 +22,41 @@ function createSplash(){
   </style></head><body><main class="wrap"><div class="mark">D</div><h1>DR<span>A</span>GON</h1><div class="tag">BROWSE WITH FIRE.</div><div class="track"><div class="bar"></div></div></main><div class="foot">DRAGON SOFTWARE</div></body></html>`;
   splash.loadURL("data:text/html;charset=UTF-8,"+encodeURIComponent(page));
   return splash;
+}
+
+function checkForBuildUpdate(){
+  if(!app.isPackaged) return;
+  const workflow=process.platform==="win32"?"build-windows.yml":process.platform==="darwin"?"build-macos.yml":process.platform==="linux"?"build-linux.yml":null;
+  if(!workflow) return;
+  let installedCommit="local";
+  try{
+    const info=JSON.parse(fs.readFileSync(path.join(__dirname,"build-info.json"),"utf8"));
+    installedCommit=info.commit||"local";
+  }catch(_){return;}
+  if(installedCommit==="local") return;
+  const endpoint="https://api.github.com/repos/David2637/Dragon-browser/actions/workflows/"+workflow+"/runs?status=success&per_page=1";
+  const req=https.get(endpoint,{headers:{"User-Agent":"Dragon-Browser-Updater","Accept":"application/vnd.github+json"}},res=>{
+    let data="";
+    res.setEncoding("utf8");
+    res.on("data",chunk=>data+=chunk);
+    res.on("end",()=>{
+      if(res.statusCode!==200) return;
+      try{
+        const run=JSON.parse(data).workflow_runs?.[0];
+        if(!run?.head_sha||run.head_sha===installedCommit) return;
+        if(globalThis.dragonLastNotifiedCommit===run.head_sha) return;
+        globalThis.dragonLastNotifiedCommit=run.head_sha;
+        const notice=new Notification({
+          title:"Dragon Browser update available",
+          body:"A newer successful Dragon Browser build is ready. Select this notification to download it from GitHub."
+        });
+        notice.on("click",()=>shell.openExternal(run.html_url||"https://github.com/David2637/Dragon-browser/actions"));
+        notice.show();
+      }catch(_){}
+    });
+  });
+  req.setTimeout(10000,()=>req.destroy());
+  req.on("error",()=>{});
 }
 
 function createWindow(){
@@ -77,6 +113,8 @@ ipcMain.handle("dragon:uninstall",()=>{
 app.whenReady().then(()=>{
   session.defaultSession.setPermissionRequestHandler((_wc,permission,callback)=>callback(["fullscreen","media","geolocation","notifications"].includes(permission)));
   createWindow();
+  setTimeout(checkForBuildUpdate,15000);
+  setInterval(checkForBuildUpdate,6*60*60*1000);
   app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow()});
 });
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
