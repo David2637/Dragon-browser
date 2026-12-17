@@ -64,7 +64,7 @@ class MainActivity : Activity() {
         }
         address = EditText(this).apply {
             hint = "Search or enter website"
-            singleLine = true
+            setSingleLine(true)
             textSize = 15f
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
@@ -74,7 +74,7 @@ class MainActivity : Activity() {
             setSelectAllOnFocus(true)
             setOnEditorActionListener { _, action, _ ->
                 if (action == EditorInfo.IME_ACTION_GO || action == EditorInfo.IME_ACTION_DONE) {
-                    navigate(text.toString()); true
+                    navigate(address.text.toString()); true
                 } else false
             }
         }
