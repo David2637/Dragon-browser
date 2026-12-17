@@ -13,7 +13,8 @@
     "server": "node server/index.cjs",
     "dist": "electron-builder --win nsis",
     "pack": "electron-builder --dir",
-    "dist:linux": "electron-builder --linux AppImage deb"
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -59,6 +60,11 @@
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "uninstallDisplayName": "Dragon Browser"
+    },
+    "mac": {
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.utilities",
+      "artifactName": "Dragon-Browser-${version}-${arch}.${ext}"
     },
     "linux": {
       "target": [
