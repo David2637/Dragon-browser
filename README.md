@@ -68,3 +68,8 @@ GitHub Actions builds the macOS DMG and ZIP on pushes to `main`. Open the Action
 ## Official website
 
 Visit the Dragon Browser website: https://david2637.github.io/Dragon-browser/ . The site is published from the `docs/` folder using GitHub Pages.
+
+
+## Automatic update notifications
+
+Packaged desktop builds check GitHub for the latest successful build for the same operating system when the browser starts and every six hours. If a newer successful build is available, Dragon Browser shows a desktop notification that opens the matching GitHub Actions run, where you can download the installer. Updates are detected and announced; they are not silently installed. GitHub Actions artifacts are temporary and currently expire after 14 days.
