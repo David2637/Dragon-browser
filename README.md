@@ -1,6 +1,6 @@
-# Dragon Browser for Windows
+# Dragon Browser
 
-Windows-only desktop build of Dragon Browser. It uses Electron's bundled Chromium runtime and includes the red/black interface, tabs, address/search bar, bookmarks/history, Customise Studio and the optional community theme marketplace client/server.
+Cross-platform desktop build of Dragon Browser for Windows, macOS and Linux. It uses Electron's bundled Chromium runtime and includes the red/black interface, tabs, address/search bar, bookmarks/history, Customise Studio and the optional community theme marketplace client/server.
 
 ## Requirements
 
@@ -53,3 +53,13 @@ This is an early development build, not a production-hardened browser. Private b
 ## Automated Windows build
 
 GitHub Actions builds the Windows installer automatically whenever a commit is pushed to `main`. Open the repository's **Actions** tab, select **Build Dragon Browser for Windows**, open the latest successful run, and download the `Dragon-Browser-Windows-Installer` artifact. Extract the ZIP to get the `.exe` installer. Build artifacts are retained for 14 days.
+
+## macOS build
+
+The macOS build produces a `.dmg` installer and a `.zip` app archive for both Intel (x64) and Apple silicon (arm64) Macs. On a Mac, install Node.js 20 or newer, then run `npm install` and `npm run dist:mac`. The generated files are in `release/`. Open the DMG and drag Dragon Browser into Applications. The in-app uninstall option moves the app bundle to the Trash.
+
+The automated macOS workflow builds both architectures. These builds are not signed or notarised by Apple; macOS may display a security warning until the app is signed and notarised.
+
+## Automated macOS build
+
+GitHub Actions builds the macOS DMG and ZIP on pushes to `main`. Open the Actions tab, select **Build Dragon Browser for macOS**, open the latest successful run, and download the `Dragon-Browser-macOS` artifact. Artifacts are retained for 14 days.
