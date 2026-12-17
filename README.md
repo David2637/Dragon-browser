@@ -1,0 +1,50 @@
+# Dragon Browser for Windows
+
+Windows-only desktop build of Dragon Browser. It uses Electron's bundled Chromium runtime and includes the red/black interface, tabs, address/search bar, bookmarks/history, Customise Studio and the optional community theme marketplace client/server.
+
+## Requirements
+
+- Windows 10 or Windows 11, 64-bit
+- Node.js 20 or newer
+- Internet connection
+
+## Run from source
+
+1. Install Node.js from https://nodejs.org/
+2. Extract this ZIP.
+3. Open the extracted `dragon-browser-windows` folder.
+4. In File Explorer, click the address bar, type `cmd`, and press Enter.
+5. Run:
+
+```bat
+npm install
+npm start
+```
+
+## Build a Windows installer
+
+In the same Command Prompt window, run:
+
+```bat
+npm run dist
+```
+
+When the build completes, find the installer in the `release` folder. It will be named similar to `Dragon-Browser-Setup-1.1.0.exe`.
+
+You need to build on Windows for the most reliable Windows installer output. This ZIP is source code, not a precompiled EXE installer.
+
+## Community theme sharing
+
+To test a local marketplace server, open a second Command Prompt in the project folder and run:
+
+```bat
+npm run server
+```
+
+Then in Dragon Browser, open **Community** and connect to `http://localhost:3030`.
+
+For sharing between other people's PCs over the internet, deploy the server to an HTTPS host with persistent storage. Before public launch, add account authentication, moderation/reporting, upload scanning, rate limits, quotas, backups and a takedown process.
+
+## Prototype limitations
+
+This is an early development build, not a production-hardened browser. Private browsing, robust downloads, password management, sync, extension support, safe browsing, secure permission management, crash recovery and automatic updates are not implemented yet. Review Electron security guidance and thoroughly test before using it for sensitive browsing.
