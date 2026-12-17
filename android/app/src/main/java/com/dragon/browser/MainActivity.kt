@@ -133,7 +133,7 @@ class MainActivity : Activity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     if (tabs.getOrNull(active) === this@apply) {
                         address.setText(url ?: "")
-                        title.text = this@apply.title ?: "Dragon Browser"
+                        this@MainActivity.title.text = this@apply.title ?: "Dragon Browser"
                     }
                 }
             }
