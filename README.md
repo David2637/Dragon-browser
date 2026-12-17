@@ -48,3 +48,8 @@ For sharing between other people's PCs over the internet, deploy the server to a
 ## Prototype limitations
 
 This is an early development build, not a production-hardened browser. Private browsing, robust downloads, password management, sync, extension support, safe browsing, secure permission management, crash recovery and automatic updates are not implemented yet. Review Electron security guidance and thoroughly test before using it for sensitive browsing.
+
+
+## Automated Windows build
+
+GitHub Actions builds the Windows installer automatically whenever a commit is pushed to `main`. Open the repository's **Actions** tab, select **Build Dragon Browser for Windows**, open the latest successful run, and download the `Dragon-Browser-Windows-Installer` artifact. Extract the ZIP to get the `.exe` installer. Build artifacts are retained for 14 days.
