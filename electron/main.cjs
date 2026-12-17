@@ -1,0 +1,4 @@
+const {app,BrowserWindow,session}=require("electron");const path=require("node:path");
+function createWindow(){const win=new BrowserWindow({width:1440,height:900,minWidth:850,minHeight:600,backgroundColor:"#09090d",title:"Dragon Browser",autoHideMenuBar:true,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,webviewTag:true}});win.loadFile(path.join(__dirname,"../index.html"))}
+app.whenReady().then(()=>{session.defaultSession.setPermissionRequestHandler((_wc,permission,callback)=>callback(["fullscreen","media","geolocation","notifications"].includes(permission)));createWindow();app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow()})});
+app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
