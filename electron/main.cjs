@@ -66,6 +66,11 @@ ipcMain.handle("dragon:uninstall",()=>{
       });
     });
   }
+  if(process.platform==="darwin"){
+    const appBundle=path.resolve(path.dirname(process.execPath),"..","..");
+    if(!app.isPackaged||!appBundle.endsWith(".app")) return {ok:false,error:"To uninstall Dragon Browser during development, remove the app from your Applications folder manually."};
+    return shell.trashItem(appBundle).then(()=>{app.quit();return {ok:true};}).catch(()=>({ok:false,error:"macOS could not move Dragon Browser to the Trash. Quit the browser and drag Dragon Browser.app from Applications to the Trash."}));
+  }
   return {ok:false,error:"Use your operating system's software manager to uninstall Dragon Browser."};
 });
 
