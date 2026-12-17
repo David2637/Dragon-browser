@@ -73,3 +73,5 @@ Visit the Dragon Browser website: https://david2637.github.io/Dragon-browser/ . 
 ## Automatic update notifications
 
 Packaged desktop builds check GitHub for the latest successful build for the same operating system when the browser starts and every six hours. If a newer successful build is available, Dragon Browser shows a desktop notification that opens the matching GitHub Actions run, where you can download the installer. Updates are detected and announced; they are not silently installed. GitHub Actions artifacts are temporary and currently expire after 14 days.
+
+Desktop update checks compare the installed source commit with the latest successful operating-system build on the repository's `main` branch.
