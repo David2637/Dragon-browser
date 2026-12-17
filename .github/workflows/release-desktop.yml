@@ -1,0 +1,77 @@
+name: Build and release Dragon Browser desktop updates
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+            command: npm run dist -- --publish never
+          - platform: macos
+            os: macos-latest
+            command: npm run dist:mac -- --publish never
+          - platform: linux
+            os: ubuntu-latest
+            command: npm run dist:linux -- --publish never
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set version for this build
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version='1.1.'+process.env.GITHUB_RUN_NUMBER;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')"
+      - name: Install dependencies
+        run: npm install
+      - name: Build packages
+        shell: bash
+        run: ${{ matrix.command }}
+      - name: Upload platform packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-update:
+    name: Publish automatic update
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: release
+          merge-multiple: true
+      - name: Publish latest Dragon Browser release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Dragon Browser latest
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: release/*
+          body: |
+            Automatic update release for Dragon Browser.
+            The browser checks this release and offers to download and install updates.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
