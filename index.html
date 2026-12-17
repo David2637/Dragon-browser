@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090d"><title>Dragon Browser</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><b class="dragon-mark">D</b><span>DRAGON</span></div>
+    <button class="side active" data-page="home">⌂ <span>Home</span></button>
+    <button class="side" data-page="bookmarks">☆ <span>Bookmarks</span></button>
+    <button class="side" data-page="history">◷ <span>History</span></button>
+    <div class="side-spacer"></div>
+    <button class="side" data-page="studio">✦ <span>Customise</span></button>
+    <button class="side" data-page="community">♧ <span>Community</span></button>
+    <button class="side" data-page="settings">⚙ <span>Settings</span></button>
+    <small class="sidebar-bottom">BROWSE WITH FIRE</small>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="tabs" id="tabs"></div><button id="newTab" class="new-tab">＋</button><span class="online"><i></i> DRAGON ONLINE</span></header>
+    <nav class="toolbar">
+      <button class="tool" id="back">‹</button><button class="tool" id="forward">›</button><button class="tool" id="reload">↻</button>
+      <button class="tool" id="home">⌂</button>
+      <form id="addressForm" class="address-form"><span>⌕</span><input id="address" placeholder="Search or enter a web address"><button type="button" id="bookmarkCurrent">☆</button></form>
+    </nav>
+    <section class="content" id="content">
+      <section id="startpage" class="startpage">
+        <div class="hero">
+          <div class="eyebrow">● YOUR BROWSER. YOUR RULES.</div><h1>DR<span>A</span>GON</h1><p class="tagline">BROWSE WITH FIRE.</p>
+          <form id="heroSearch" class="hero-search"><span>⌕</span><input id="heroInput" placeholder="Search the web or enter a URL"><button>GO</button></form>
+          <h3>QUICK ACCESS</h3><div class="speed-dial">
+            <button data-url="https://www.google.com"><b>G</b>Google</button><button data-url="https://www.youtube.com"><b>▶</b>YouTube</button>
+            <button data-url="https://www.twitch.tv"><b>▣</b>Twitch</button><button data-url="https://discord.com"><b>◉</b>Discord</button>
+            <button data-url="https://www.wikipedia.org"><b>W</b>Wikipedia</button>
+          </div>
+        </div><footer>DRAGON BROWSER <span>•</span> BUILT FOR YOUR NEXT ADVENTURE</footer>
+      </section>
+      <div id="webviewHost" class="webview-host"></div>
+      <section id="pagePanel" class="page-panel hidden"></section>
+    </section>
+    <footer class="statusbar"><span>DRAGON BROWSER</span><span id="status">Ready</span></footer>
+  </main>
+</div>
+<script type="module" src="/src/app.js"></script>
+</body></html>
