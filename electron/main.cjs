@@ -2,6 +2,7 @@ const {app,BrowserWindow,session,ipcMain}=require("electron");
 const path=require("node:path");
 const fs=require("node:fs");
 const {spawn}=require("node:child_process");
+const {shell}=require("electron");
 
 function createSplash(){
   const splash=new BrowserWindow({
@@ -41,14 +42,31 @@ function createWindow(){
 }
 
 ipcMain.handle("dragon:uninstall",()=>{
-  if(process.platform!=="win32") return {ok:false,error:"The in-app uninstaller is available on Windows only."};
-  const uninstaller=path.join(path.dirname(process.execPath),"Uninstall Dragon Browser.exe");
-  if(!fs.existsSync(uninstaller)) return {ok:false,error:"The uninstaller could not be found. Please uninstall Dragon Browser from Windows Settings instead."};
-  return new Promise(resolve=>{
-    const child=spawn(uninstaller,[],{detached:true,stdio:"ignore",windowsHide:true});
-    child.once("error",()=>resolve({ok:false,error:"Windows could not start the uninstaller. Please use Windows Settings instead."}));
-    child.once("spawn",()=>{child.unref();app.quit();resolve({ok:true});});
-  });
+  if(process.platform==="win32"){
+    const uninstaller=path.join(path.dirname(process.execPath),"Uninstall Dragon Browser.exe");
+    if(!fs.existsSync(uninstaller)) return {ok:false,error:"The uninstaller could not be found. Please uninstall Dragon Browser from Windows Settings instead."};
+    return new Promise(resolve=>{
+      const child=spawn(uninstaller,[],{detached:true,stdio:"ignore",windowsHide:true});
+      child.once("error",()=>resolve({ok:false,error:"Windows could not start the uninstaller. Please use Windows Settings instead."}));
+      child.once("spawn",()=>{child.unref();app.quit();resolve({ok:true});});
+    });
+  }
+  if(process.platform==="linux"){
+    const appImage=process.env.APPIMAGE;
+    if(appImage){
+      shell.openPath(path.dirname(appImage));
+      return {ok:false,error:"This is the portable AppImage version. Close Dragon Browser, then delete the Dragon Browser AppImage file from the folder that has just opened. No system package will be removed."};
+    }
+    return new Promise(resolve=>{
+      const child=spawn("pkexec",["apt-get","remove","-y","dragon-browser"],{stdio:"ignore"});
+      child.once("error",()=>resolve({ok:false,error:"Could not start the Linux package remover. If you installed the .deb package, remove Dragon Browser using your Linux Software app or run: sudo apt remove dragon-browser"}));
+      child.once("close",code=>{
+        if(code===0){app.quit();resolve({ok:true});}
+        else resolve({ok:false,error:"Uninstallation was cancelled or failed. You can remove it from your Linux Software app or run: sudo apt remove dragon-browser"}); 
+      });
+    });
+  }
+  return {ok:false,error:"Use your operating system's software manager to uninstall Dragon Browser."};
 });
 
 app.whenReady().then(()=>{
