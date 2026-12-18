@@ -30,7 +30,7 @@ function updateAddress(){$("address").value=current()?.url||""}
 function saveHistory(url,title){historyItems.unshift({url,title,at:new Date().toLocaleString()});historyItems=historyItems.slice(0,300);localStorage.setItem("dragon-history",JSON.stringify(historyItems))}
 function showPage(name){$("startpage").classList.add("hidden");$("webviewHost").classList.add("hidden");const p=$("pagePanel");p.classList.remove("hidden");document.querySelectorAll(".side[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
  if(name==="home"){showTab(activeId);return}
- if(name==="studio")renderStudio();else if(name==="community")renderCommunity();else if(name==="bookmarks")renderList("Bookmarks",bookmarks);else if(name==="history")renderList("History",historyItems);else if(name==="downloads")renderDownloads();else renderSettings()}
+ if(name==="studio")renderStudio();else if(name==="community")renderCommunity();else if(name==="bookmarks")renderList("Bookmarks",bookmarks);else if(name==="history")renderList("History",historyItems);else if(name==="downloads")renderDownloads();else if(name==="extensions")renderExtensions();else renderSettings()}
 function renderList(title,data){$("pagePanel").innerHTML=`<h2>${title}</h2><p class="subtext">Saved in this browser profile.</p>`;if(!data.length)$("pagePanel").insertAdjacentHTML("beforeend","<p class='subtext'>Nothing here yet.</p>");data.forEach(x=>{const b=document.createElement("button");b.className="secondary";b.textContent=x.title||x.url;b.onclick=()=>{showTab(activeId);navigate(x.url)};$("pagePanel").append(b)})}
 function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
 function loadTheme(theme){if(theme.accent)document.documentElement.style.setProperty("--accent",theme.accent);if(theme.accent2)document.documentElement.style.setProperty("--accent2",theme.accent2);if(theme.wallpaper)document.documentElement.style.setProperty("--wallpaper",`url("${theme.wallpaper}")`);localStorage.setItem("dragon-active-theme",JSON.stringify(theme));customSounds=theme.sounds||{};if(theme.music){playAudio(theme.music,true)}else stopAudio();$("status").textContent="Theme applied: "+(theme.name||"Custom")}
@@ -74,6 +74,36 @@ function renderDownloads(){
  window.dragon.getDownloads().then(draw);window.dragon.onDownloadsUpdated(draw);
 }
 function formatBytes(value){if(!value)return "0 B";const units=["B","KB","MB","GB"];const i=Math.min(Math.floor(Math.log(value)/Math.log(1024)),3);return (value/Math.pow(1024,i)).toFixed(i?1:0)+" "+units[i]}
+
+async function renderExtensions(){
+ const p=$("pagePanel");
+ p.innerHTML=`<h2>Extensions</h2><p class="subtext">Add compatible Chromium extensions from an unpacked folder on your computer. Extensions can read or change website data, so only install ones you trust.</p>
+ <div class="card"><h3>Install an extension</h3><p class="subtext">Choose the folder that contains the extension's manifest.json file. ZIP files and .crx installers are not supported yet; extract ZIP files first.</p><button class="primary" id="addExtension">＋ Add extension folder</button><p class="subtext" id="extensionStatus" aria-live="polite"></p></div>
+ <h3>Installed extensions</h3><div id="extensionList" class="downloads-list"><p class="subtext">Loading extensions…</p></div>
+ <p class="subtext">Compatibility note: Dragon Browser uses Electron's partial Chrome extension support. Some Chrome Web Store extensions and features may not work.</p>`;
+ const status=$("extensionStatus"),list=$("extensionList");
+ const draw=items=>{
+  list.innerHTML="";
+  if(!items.length){list.innerHTML='<p class="subtext">No extensions installed yet.</p>';return;}
+  items.forEach(item=>{
+   const card=document.createElement("div");card.className="download-item";
+   const info=document.createElement("div");info.className="download-info";
+   const name=document.createElement("strong");name.textContent=item.name;
+   const meta=document.createElement("small");meta.textContent="Version "+item.version;
+   info.append(name,meta);
+   const remove=document.createElement("button");remove.className="secondary";remove.textContent="Remove";
+   remove.onclick=async()=>{if(!window.confirm("Remove "+item.name+" from Dragon Browser?"))return;remove.disabled=true;const result=await window.dragon.removeExtension(item.id);if(result?.ok){draw(result.extensions);status.textContent=item.name+" was removed."}else{remove.disabled=false;status.textContent=result?.error||"Could not remove extension."}};
+   card.append(info,remove);list.append(card);
+  });
+ };
+ try{draw(await window.dragon.getExtensions())}catch{list.textContent="Could not read installed extensions."}
+ $("addExtension").onclick=async()=>{
+  const button=$("addExtension");button.disabled=true;status.textContent="Choose an extension folder…";
+  try{const result=await window.dragon.addExtension();if(result?.ok){draw(result.extensions);status.textContent="Extension installed. It is now available to browser pages."}else if(!result?.cancelled)status.textContent=result?.error||"Could not install extension."}
+  catch{status.textContent="Could not install extension."}
+  finally{button.disabled=false;}
+ };
+}
 function renderSettings(){
  const platform=window.dragon?.platform;
  const uninstallCard=platform==="win32"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">Remove Dragon Browser from this Windows PC. You will be asked to confirm before the Windows uninstaller opens. Some personal browser data may remain on the device.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:platform==="linux"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">For the Debian/Ubuntu package, this opens your system authorisation prompt and removes Dragon Browser. For the portable AppImage, it opens the folder so you can delete the AppImage file yourself.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:platform==="darwin"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">Move Dragon Browser from your Applications folder to the macOS Trash. Your personal browser data may remain on this Mac.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:"";
