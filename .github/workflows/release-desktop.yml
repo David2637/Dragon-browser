@@ -33,10 +33,22 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build and publish installer plus updater metadata
-        run: npm run dist -- --publish always
+      - name: Build installer and updater metadata
+        run: npm run dist -- --publish never
+
+      - name: Publish installer to GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.${{ github.run_number }}
+          name: 1.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload a copy of the installer as a workflow artifact
         uses: actions/upload-artifact@v4
