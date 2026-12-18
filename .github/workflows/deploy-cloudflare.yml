@@ -6,6 +6,7 @@ on:
     paths:
       - "cloudflare/**"
       - "wrangler.jsonc"
+      - "docs/themes/index.html"
       - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
