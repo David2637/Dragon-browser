@@ -100,12 +100,29 @@ function renderQuickAccess(){
  });
 }
 function addQuickAccess(){
- const title=window.prompt("Name this website shortcut:");if(!title||!title.trim())return;
- const raw=window.prompt("Enter the website address (for example, https://example.com):");if(!raw||!raw.trim())return;
- const url=normalise(raw);if(!url||!/^https?:\/\//i.test(url)){window.alert("Please enter a valid website address.");return}
- const items=JSON.parse(localStorage.getItem(QUICK_ACCESS_KEY)||"[]");
- if(items.length>=16){window.alert("You can save up to 16 custom shortcuts.");return}
- items.push({title:title.trim().slice(0,32),url});localStorage.setItem(QUICK_ACCESS_KEY,JSON.stringify(items));renderQuickAccess();
+ if($("quickAccessDialog"))return;
+ const overlay=document.createElement("div");overlay.id="quickAccessDialog";overlay.className="quick-access-dialog";
+ overlay.innerHTML=`<form class="quick-access-card" role="dialog" aria-modal="true" aria-labelledby="quickAccessTitle">
+  <h2 id="quickAccessTitle">Add a website</h2><p class="subtext">Create your own Quick Access shortcut.</p>
+  <label class="field">Website name<input name="title" maxlength="32" placeholder="e.g. My favourite site" required></label>
+  <label class="field">Website address<input name="url" type="text" placeholder="https://example.com" required></label>
+  <p class="quick-access-error" aria-live="polite"></p>
+  <div class="actions"><button type="button" class="secondary" data-cancel>Cancel</button><button type="submit" class="primary">Add website</button></div>
+ </form>`;
+ const style=document.createElement("style");style.textContent=".quick-access-dialog{position:fixed;inset:0;z-index:10000;background:#000b;display:grid;place-items:center;padding:20px}.quick-access-card{width:min(440px,100%);padding:26px;background:#17151b;border:1px solid #49313a;border-radius:18px;box-shadow:0 20px 80px #0009;color:#fff}.quick-access-card h2{margin:0 0 8px}.quick-access-card .field{display:grid;gap:8px;margin:16px 0;color:#ddd}.quick-access-card input{width:100%;padding:12px;border:1px solid #51434b;border-radius:9px;background:#0c0b10;color:#fff;font:inherit;box-sizing:border-box}.quick-access-error{min-height:18px;color:#ff7883;font-size:13px}.quick-access-card .actions{display:flex;justify-content:flex-end;gap:10px}";
+ document.head.append(style);document.body.append(overlay);
+ const form=overlay.querySelector("form"),titleInput=form.elements.title,urlInput=form.elements.url,error=overlay.querySelector(".quick-access-error");
+ const close=()=>{overlay.remove();style.remove()};
+ overlay.querySelector("[data-cancel]").onclick=close;overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
+ form.onsubmit=e=>{
+  e.preventDefault();const title=titleInput.value.trim(),raw=urlInput.value.trim();
+  if(!title){error.textContent="Enter a name for this shortcut.";titleInput.focus();return}
+  const url=normalise(raw);if(!url||!/^https?:\/\//i.test(url)){error.textContent="Enter a valid website address, such as https://example.com.";urlInput.focus();return}
+  let items=[];try{items=JSON.parse(localStorage.getItem(QUICK_ACCESS_KEY)||"[]");if(!Array.isArray(items))items=[]}catch{}
+  if(items.length>=16){error.textContent="You can save up to 16 custom shortcuts.";return}
+  items.push({title:title.slice(0,32),url});localStorage.setItem(QUICK_ACCESS_KEY,JSON.stringify(items));renderQuickAccess();close();
+ };
+ titleInput.focus();
 }
 function makeGuestView(url){
  const view=document.createElement("webview");view.setAttribute("allowpopups","");
