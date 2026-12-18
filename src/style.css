@@ -28,3 +28,25 @@ body{font-size:var(--access-font-size)}
 
 /* Downloads manager */
 .downloads-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}.downloads-list{display:flex;flex-direction:column;gap:10px}.download-item{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#19191f;border:1px solid #302b34;border-radius:10px;padding:13px}.download-info{display:flex;flex-direction:column;gap:5px;min-width:180px;flex:1}.download-info strong{font-size:12px;overflow-wrap:anywhere}.download-info small{font-size:10px;color:#96939d}.download-item progress{width:130px;accent-color:var(--accent)}
+
+
+/* Custom shortcuts, collapsible navigation, Gemini and split view */
+.sidebar{transition:width .2s ease,padding .2s ease;overflow:hidden}
+.app.sidebar-collapsed .sidebar{width:0;padding-left:0;padding-right:0;border-right:0}
+.add-speed-dial{border-style:dashed!important;color:#ff7b85!important}
+.add-speed-dial b{background:#3a1821!important;border:1px dashed #f13b4b}
+.speed-dial button span{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool.active{background:#35171e;color:#ff6873}
+.webview-host.split{display:flex;gap:1px;background:#343039}
+.webview-host.split webview.active{display:flex;width:50%;height:100%;flex:1;min-width:0}
+.webview-host.split webview.split-secondary{display:flex;width:50%;height:100%;flex:1;min-width:0}
+.split-controls{position:absolute;z-index:12;right:12px;top:10px;display:flex;gap:6px;padding:7px;background:#17171df2;border:1px solid #44313a;border-radius:10px;box-shadow:0 5px 20px #0008}
+.split-controls input{width:min(270px,32vw);min-width:100px;background:#0b0b10;border:1px solid #39343d;border-radius:7px;padding:8px;color:#fff;font-size:11px}
+.split-controls button,.gemini-panel-head button{border:0;border-radius:7px;background:#352027;color:#fff;padding:7px 10px;font-size:11px}
+.split-controls .split-close{background:#4a1821;font-size:17px;padding:3px 10px}
+.gemini-panel{position:absolute;z-index:20;right:0;top:0;bottom:0;width:min(440px,90%);display:flex;flex-direction:column;background:#111116;border-left:1px solid #45313a;box-shadow:-14px 0 35px #0008}
+.gemini-panel-head{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#19191f;border-bottom:1px solid #302b34;font-size:12px}
+.gemini-panel-head strong{color:#ff7b85;letter-spacing:.4px}
+.gemini-panel-head button{font-size:20px;line-height:1;padding:5px 11px}
+.gemini-panel webview{display:flex;flex:1;width:100%;height:calc(100% - 48px);background:#fff}
+@media(max-width:650px){.app.sidebar-collapsed .sidebar{width:0}.split-controls{left:8px;right:8px}.split-controls input{width:100%;flex:1}.gemini-panel{width:100%}}
