@@ -31,6 +31,7 @@ let availableUpdate=null;
 let updatePromptOpen=false;
 let updateReminderTimer=null;
 let mainWindow=null;
+ipcMain.handle("dragon:app-version",()=>app.getVersion());
 const downloadItems=new Map();
 let downloads=[];
 const downloadsFile=()=>path.join(app.getPath("userData"),"downloads.json");
