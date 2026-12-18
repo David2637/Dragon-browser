@@ -78,6 +78,7 @@ function renderSettings(){
  const platform=window.dragon?.platform;
  const uninstallCard=platform==="win32"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">Remove Dragon Browser from this Windows PC. You will be asked to confirm before the Windows uninstaller opens. Some personal browser data may remain on the device.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:platform==="linux"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">For the Debian/Ubuntu package, this opens your system authorisation prompt and removes Dragon Browser. For the portable AppImage, it opens the folder so you can delete the AppImage file yourself.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:platform==="darwin"?`<div class="card"><h3>Uninstall Dragon Browser</h3><p class="subtext">Move Dragon Browser from your Applications folder to the macOS Trash. Your personal browser data may remain on this Mac.</p><button class="secondary" id="uninstallDragon">Uninstall Dragon Browser</button></div>`:"";
  $("pagePanel").innerHTML=`<h2>Settings</h2>
+ ${isElectron?`<div class="card"><h3>Software updates</h3><p class="subtext">Check whether a newer version of Dragon Browser is available.</p><button class="secondary" id="checkUpdates">Check for updates</button><p class="subtext" id="updateStatus" aria-live="polite"></p></div>`:""}
  <div class="card"><h3>Accessibility</h3><p class="subtext">Adjust Dragon Browser to make it easier to read and use. These preferences are saved on this device.</p>
  <label class="field" for="accessFontSize">Text size<select id="accessFontSize"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option><option value="largest">Largest</option></select></label>
  <label class="field"><span><input id="accessHighContrast" type="checkbox"> High contrast mode</span><span class="subtext">Use stronger contrast throughout browser controls.</span></label>
@@ -92,6 +93,22 @@ function renderSettings(){
  }
  $("accessFontSize").onchange=()=>{accessibility.fontSize=$("accessFontSize").value;saveAccessibility()};
  $("resetAccessibility").onclick=()=>{accessibility={...defaultAccessibility};saveAccessibility();renderSettings()};
+ if(isElectron){
+  const checkButton=$("checkUpdates"),updateStatus=$("updateStatus");
+  if(checkButton)checkButton.onclick=async()=>{
+   checkButton.disabled=true;updateStatus.textContent="Checking for updates…";
+   try{const result=await window.dragon.checkForUpdates();if(!result?.ok)updateStatus.textContent=result?.error||"Could not check for updates.";}
+   catch{updateStatus.textContent="Could not check for updates. Please try again later.";}
+   finally{checkButton.disabled=false;}
+  };
+  window.dragon.onUpdateStatus(status=>{
+   if(!updateStatus)return;
+   if(status.state==="checking")updateStatus.textContent="Checking for updates…";
+   else if(status.state==="latest")updateStatus.textContent="Dragon Browser is up to date.";
+   else if(status.state==="available")updateStatus.textContent="An update is available. Follow the download prompt to install it.";
+   else if(status.state==="error")updateStatus.textContent=status.message||"Could not check for updates.";
+  });
+ }
  const uninstallButton=$("uninstallDragon");
  if(uninstallButton)uninstallButton.onclick=async()=>{
   const prompt=platform==="linux"?"Continue to the Linux uninstall steps? If this is the AppImage version, you will need to delete its file yourself.":platform==="darwin"?"Move Dragon Browser.app to the Trash? Your browser data may remain.":"Are you sure you want to uninstall Dragon Browser?";
