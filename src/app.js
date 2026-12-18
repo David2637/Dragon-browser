@@ -96,7 +96,7 @@ function renderQuickAccess(){
   const b=document.createElement("button");b.dataset.customShortcut=String(index);b.dataset.url=item.url;
   const mark=document.createElement("b");mark.textContent=(item.title||"W").trim().slice(0,1).toUpperCase();
   const label=document.createElement("span");label.textContent=item.title||item.url;
-  b.append(mark,label);host.insertBefore(b,$("addSpeedDial"));
+  b.append(mark,label);b.onclick=()=>navigate(item.url);host.insertBefore(b,$("addSpeedDial"));
  });
 }
 function addQuickAccess(){
