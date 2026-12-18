@@ -115,36 +115,43 @@ function scheduleUpdateReminder(){
   const delay=Math.max(1000,remindAt-Date.now());
   updateReminderTimer=setTimeout(()=>{if(availableUpdate)promptForUpdate(availableUpdate);else checkForUpdates();},delay);
 }
+let updateWindow=null;
+function showUpdateWindow(state,info={}){
+  if(!app.isReady())return;
+  if(updateWindow&&!updateWindow.isDestroyed()){
+    updateWindow.webContents.send("dragon:update-window:state",{state,version:info.version||availableUpdate?.version||"",progress:info});
+    updateWindow.show();updateWindow.focus();return;
+  }
+  updateWindow=new BrowserWindow({width:540,height:500,minWidth:500,minHeight:460,resizable:false,frame:false,backgroundColor:"#0b090d",parent:mainWindow&&!mainWindow.isDestroyed()?mainWindow:undefined,modal:!!(mainWindow&&!mainWindow.isDestroyed()),show:false,webPreferences:{preload:path.join(__dirname,"update-preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  updateWindow.loadFile(path.join(__dirname,"update.html"));
+  updateWindow.once("ready-to-show",()=>{if(!updateWindow.isDestroyed()){updateWindow.show();updateWindow.webContents.send("dragon:update-window:state",{state,version:info.version||availableUpdate?.version||"",progress:info});}});
+  updateWindow.on("closed",()=>{updateWindow=null;updatePromptOpen=false;});
+}
 async function promptForUpdate(info){
-  if(!info||updatePromptOpen||!app.isReady())return;
+  if(!info||!app.isReady())return;
   const remindAt=Number(readUpdatePrefs().remindAt||0);
   if(remindAt>Date.now()){scheduleUpdateReminder();return;}
   updatePromptOpen=true;
-  try{
-    const version=info.version||"new version";
-    const choice=await dialog.showMessageBox({
-      type:"info",
-      title:"Dragon Browser update available",
-      message:"A Dragon Browser update is available.",
-      detail:"Version "+version+" is ready. Would you like to download and install it? Dragon Browser will remain installed and your browser data and settings will be kept.",
-      buttons:["Download update","Update later"],
-      defaultId:0,
-      cancelId:1,
-      noLink:true
-    });
-    if(choice.response===0){
-      writeUpdatePrefs({remindAt:0});
-      if(updateReminderTimer)clearTimeout(updateReminderTimer);
-      autoUpdater.downloadUpdate().catch(()=>{});
-    }else{
-      writeUpdatePrefs({remindAt:Date.now()+UPDATE_REMINDER_MS});
-      scheduleUpdateReminder();
-    }
-  }finally{updatePromptOpen=false;}
+  showUpdateWindow("available",info);
 }
 function publishUpdateStatus(status){
   if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send("dragon:updates:status",status);
+  if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send("dragon:update-window:state",status);
 }
+ipcMain.on("dragon:update-window:download",()=>{
+  writeUpdatePrefs({remindAt:0});if(updateReminderTimer)clearTimeout(updateReminderTimer);
+  showUpdateWindow("downloading",{version:availableUpdate?.version});
+  autoUpdater.downloadUpdate().catch(error=>{const message=error?.message||"The update download failed.";showUpdateWindow("error",{version:availableUpdate?.version,message});});
+});
+ipcMain.on("dragon:update-window:later",()=>{
+  writeUpdatePrefs({remindAt:Date.now()+UPDATE_REMINDER_MS});scheduleUpdateReminder();
+  if(updateWindow&&!updateWindow.isDestroyed())updateWindow.close();
+});
+ipcMain.on("dragon:update-window:restart",()=>{
+  if(updateWindow&&!updateWindow.isDestroyed())updateWindow.close();
+  autoUpdater.quitAndInstall();
+});
+ipcMain.on("dragon:update-window:restart-later",()=>{if(updateWindow&&!updateWindow.isDestroyed())updateWindow.close();});
 async function checkForUpdates(){
   if(!app.isPackaged)return {ok:false,error:"Update checks are only available in the installed version of Dragon Browser."};
   if(process.platform==="linux"&&!process.env.APPIMAGE)return {ok:false,error:"Automatic update checks are not supported by this Linux package."};
@@ -157,18 +164,13 @@ autoUpdater.autoDownload=false;
 autoUpdater.autoInstallOnAppQuit=true;
 autoUpdater.on("update-available",info=>{availableUpdate=info;publishUpdateStatus({state:"available",version:info.version});promptForUpdate(info);});
 autoUpdater.on("update-not-available",()=>{availableUpdate=null;publishUpdateStatus({state:"latest"});});
-autoUpdater.on("update-downloaded",async info=>{
-  const choice=await dialog.showMessageBox({
-    type:"info",
-    title:"Dragon Browser update downloaded",
-    message:"Your update is ready to install.",
-    detail:"Restart Dragon Browser now to finish installing version "+(info.version||"the new version")+". Your browser will remain installed.",
-    buttons:["Restart now","Restart later"],
-    defaultId:0,
-    cancelId:1,
-    noLink:true
-  });
-  if(choice.response===0)autoUpdater.quitAndInstall();
+autoUpdater.on("download-progress",progress=>{
+  publishUpdateStatus({state:"downloading",percent:progress.percent||0,bytesPerSecond:progress.bytesPerSecond||0,transferred:progress.transferred||0,total:progress.total||0});
+});
+autoUpdater.on("update-downloaded",info=>{
+  availableUpdate=info;
+  showUpdateWindow("downloaded",info);
+  publishUpdateStatus({state:"downloaded",version:info.version});
 });
 autoUpdater.on("error",error=>{console.error("Dragon Browser updater:",error?.message||error);publishUpdateStatus({state:"error",message:error?.message||"The update check failed."});});
 
