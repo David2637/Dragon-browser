@@ -235,9 +235,11 @@ function installWebContextMenus(){
 
 function createWindow(){
   const splash=createSplash();
+  const appIcon=path.join(__dirname,"../assets/dragon.ico");
   const win=new BrowserWindow({
     width:1440,height:900,minWidth:850,minHeight:600,
     backgroundColor:"#09090d",title:"Dragon Browser",autoHideMenuBar:true,show:false,
+    ...(process.platform==="win32"&&fs.existsSync(appIcon)?{icon:appIcon}:{}),
     webPreferences:{
       preload:path.join(__dirname,"preload.cjs"),
       contextIsolation:true,nodeIntegration:false,sandbox:true,webviewTag:true
