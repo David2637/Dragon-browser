@@ -30,6 +30,31 @@ const updatePrefsPath=()=>path.join(app.getPath("userData"),"update-prefs.json")
 let availableUpdate=null;
 let updatePromptOpen=false;
 let updateReminderTimer=null;
+let mainWindow=null;
+const downloadItems=new Map();
+let downloads=[];
+const downloadsFile=()=>path.join(app.getPath("userData"),"downloads.json");
+function saveDownloads(){try{fs.writeFileSync(downloadsFile(),JSON.stringify(downloads.slice(0,200),null,2));}catch(_){}}
+function publishDownloads(){if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send("dragon:downloads-updated",downloads);}
+function setupDownloads(){
+  try{downloads=JSON.parse(fs.readFileSync(downloadsFile(),"utf8"))||[];}catch(_){downloads=[];}
+  session.defaultSession.on("will-download",(_event,item)=>{
+    const id=String(Date.now())+"-"+Math.random().toString(36).slice(2,8);
+    const folder=app.getPath("downloads");
+    const original=item.getFilename().replace(/[\\/:*?\"<>|]/g,"_");
+    let filename=original||"download";let target=path.join(folder,filename);let n=1;
+    while(fs.existsSync(target)){const ext=path.extname(original);const base=path.basename(original,ext);filename=base+" ("+(n++)+")"+ext;target=path.join(folder,filename);}
+    item.setSavePath(target);
+    const record={id,filename,url:item.getURL(),path:target,state:"downloading",received:0,total:item.getTotalBytes(),startedAt:Date.now()};
+    downloads.unshift(record);downloads=downloads.slice(0,200);downloadItems.set(id,item);saveDownloads();publishDownloads();
+    item.on("updated",(_event,state)=>{record.received=item.getReceivedBytes();record.total=item.getTotalBytes();if(state==="interrupted")record.state="interrupted";publishDownloads();});
+    item.once("done",(_event,state)=>{record.received=item.getReceivedBytes();record.total=item.getTotalBytes();record.state=state==="completed"?"completed":state==="cancelled"?"cancelled":"interrupted";record.finishedAt=Date.now();downloadItems.delete(id);saveDownloads();publishDownloads();});
+  });
+}
+ipcMain.handle("dragon:downloads:list",()=>downloads);
+ipcMain.handle("dragon:downloads:open",async(_event,id)=>{const d=downloads.find(x=>x.id===id&&x.state==="completed");if(!d||!fs.existsSync(d.path))return {ok:false,error:"That downloaded file could not be found."};const error=await shell.openPath(d.path);return error?{ok:false,error}:{ok:true};});
+ipcMain.handle("dragon:downloads:show",(_event,id)=>{const d=downloads.find(x=>x.id===id);if(!d||!fs.existsSync(d.path))return {ok:false,error:"That downloaded file could not be found."};shell.showItemInFolder(d.path);return {ok:true};});
+ipcMain.handle("dragon:downloads:cancel",(_event,id)=>{const item=downloadItems.get(id);if(!item)return {ok:false,error:"This download is no longer active."};item.cancel();return {ok:true};});
 
 function readUpdatePrefs(){
   try{return JSON.parse(fs.readFileSync(updatePrefsPath(),"utf8"))||{};}catch(_){return {};}
@@ -105,6 +130,7 @@ function createWindow(){
       contextIsolation:true,nodeIntegration:false,sandbox:true,webviewTag:true
     }
   });
+  mainWindow=win;
   win.once("ready-to-show",()=>{
     if(!splash.isDestroyed())splash.close();
     win.show();
@@ -149,6 +175,7 @@ ipcMain.handle("dragon:uninstall",()=>{
 app.whenReady().then(()=>{
   session.defaultSession.setPermissionRequestHandler((_wc,permission,callback)=>callback(["fullscreen","media","geolocation","notifications"].includes(permission)));
   createWindow();
+  setupDownloads();
   setTimeout(()=>{checkForUpdates();scheduleUpdateReminder();},20000);
   setInterval(checkForUpdates,6*60*60*1000);
   app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow()});
