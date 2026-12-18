@@ -93,10 +93,21 @@ function renderQuickAccess(){
  host.querySelectorAll("[data-custom-shortcut]").forEach(node=>node.remove());
  const items=JSON.parse(localStorage.getItem(QUICK_ACCESS_KEY)||"[]");
  items.forEach((item,index)=>{
-  const b=document.createElement("button");b.dataset.customShortcut=String(index);b.dataset.url=item.url;
-  const mark=document.createElement("b");mark.className="custom-shortcut-mark";mark.textContent=(item.title||"W").trim().slice(0,1).toUpperCase();
+  const b=document.createElement("button");b.dataset.customShortcut=String(index);b.dataset.url=item.url;b.title=item.url;
+  const fallback=document.createElement("b");fallback.className="custom-shortcut-mark";fallback.textContent=(item.title||"W").trim().slice(0,1).toUpperCase();
+  const logo=document.createElement("img");logo.className="site-logo custom-site-logo";logo.alt="";logo.loading="lazy";logo.referrerPolicy="no-referrer";
+  let fallbackUsed=false;
+  logo.onerror=()=>{
+   if(!fallbackUsed){
+    fallbackUsed=true;
+    try{const hostName=new URL(item.url).hostname;logo.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(hostName)+"&sz=128";return}catch{}
+   }
+   logo.remove();fallback.hidden=false;
+  };
+  fallback.hidden=true;
+  try{const hostName=new URL(item.url).hostname;logo.src="https://icons.duckduckgo.com/ip3/"+encodeURIComponent(hostName)+".ico"}catch{fallback.hidden=false}
   const label=document.createElement("span");label.textContent=item.title||item.url;
-  b.append(mark,label);b.onclick=()=>navigate(item.url);host.insertBefore(b,$("addSpeedDial"));
+  b.append(logo,fallback,label);b.onclick=()=>navigate(item.url);host.insertBefore(b,$("addSpeedDial"));
  });
 }
 function addQuickAccess(){
