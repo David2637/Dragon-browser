@@ -85,6 +85,49 @@ function renderDownloads(){
  list.append(card);});};
  window.dragon.getDownloads().then(draw);window.dragon.onDownloadsUpdated(draw);
 }
+
+const QUICK_ACCESS_KEY="dragon-quick-access";
+let splitView=null,geminiView=null,splitControls=null;
+function renderQuickAccess(){
+ const host=$("speedDial");if(!host)return;
+ host.querySelectorAll("[data-custom-shortcut]").forEach(node=>node.remove());
+ const items=JSON.parse(localStorage.getItem(QUICK_ACCESS_KEY)||"[]");
+ items.forEach((item,index)=>{
+  const b=document.createElement("button");b.dataset.customShortcut=String(index);b.dataset.url=item.url;
+  const mark=document.createElement("b");mark.textContent=(item.title||"W").trim().slice(0,1).toUpperCase();
+  const label=document.createElement("span");label.textContent=item.title||item.url;
+  b.append(mark,label);host.insertBefore(b,$("addSpeedDial"));
+ });
+}
+function addQuickAccess(){
+ const title=window.prompt("Name this website shortcut:");if(!title||!title.trim())return;
+ const raw=window.prompt("Enter the website address (for example, https://example.com):");if(!raw||!raw.trim())return;
+ const url=normalise(raw);if(!url||!/^https?:\/\//i.test(url)){window.alert("Please enter a valid website address.");return}
+ const items=JSON.parse(localStorage.getItem(QUICK_ACCESS_KEY)||"[]");
+ if(items.length>=16){window.alert("You can save up to 16 custom shortcuts.");return}
+ items.push({title:title.trim().slice(0,32),url});localStorage.setItem(QUICK_ACCESS_KEY,JSON.stringify(items));renderQuickAccess();
+}
+function makeGuestView(url){
+ const view=document.createElement("webview");view.setAttribute("allowpopups","");
+ view.setAttribute("webpreferences","contextIsolation=yes,sandbox=yes,nodeIntegration=no");view.src=url;return view;
+}
+function toggleGemini(){
+ if(geminiView){geminiView.remove();geminiView=null;const panel=$("geminiPanel");panel?.remove();$("geminiToggle")?.classList.remove("active");return}
+ if(!isElectron){window.open("https://gemini.google.com/","_blank","noopener");return}
+ const panel=document.createElement("aside");panel.id="geminiPanel";panel.className="gemini-panel";
+ const head=document.createElement("div");head.className="gemini-panel-head";head.innerHTML="<strong>Google Gemini</strong><button type='button' aria-label='Close Gemini'>×</button>";
+ head.querySelector("button").onclick=toggleGemini;geminiView=makeGuestView("https://gemini.google.com/");panel.append(head,geminiView);$("content").append(panel);$("geminiToggle")?.classList.add("active");
+}
+function toggleSplit(){
+ if(splitView){splitView.remove();splitView=null;splitControls?.remove();splitControls=null;$("webviewHost").classList.remove("split");$("splitToggle").classList.remove("active");return}
+ if(!isElectron){$("status").textContent="Split screen is available in the installed desktop app.";return}
+ const t=current();if(!t?.view){$("status").textContent="Open a website first, then enable split screen.";return}
+ splitView=makeGuestView("https://www.google.com");splitView.classList.add("split-secondary");$("webviewHost").append(splitView);$("webviewHost").classList.add("split");
+ splitControls=document.createElement("form");splitControls.className="split-controls";
+ splitControls.innerHTML="<input aria-label='Second website address' placeholder='Search or enter second website'><button type='submit'>Go</button><button type='button' class='split-close' aria-label='Close split screen'>×</button>";
+ splitControls.onsubmit=e=>{e.preventDefault();const address=splitControls.querySelector("input");const url=normalise(address.value);if(url){splitView.loadURL(url).catch(()=>{});address.value=url}};
+ splitControls.querySelector(".split-close").onclick=toggleSplit;$("content").append(splitControls);$("splitToggle").classList.add("active");
+}
 function formatBytes(value){if(!value)return "0 B";const units=["B","KB","MB","GB"];const i=Math.min(Math.floor(Math.log(value)/Math.log(1024)),3);return (value/Math.pow(1024,i)).toFixed(i?1:0)+" "+units[i]}
 
 async function renderExtensions(){
@@ -166,7 +209,8 @@ function renderSettings(){
 $("addressForm").onsubmit=e=>{e.preventDefault();navigate($("address").value)};$("heroSearch").onsubmit=e=>{e.preventDefault();navigate($("heroInput").value)};
 $("newTab").onclick=()=>{createTab();sound("tab")};$("back").onclick=()=>current()?.view?.canGoBack()&&current().view.goBack();$("forward").onclick=()=>current()?.view?.canGoForward()&&current().view.goForward();$("reload").onclick=()=>current()?.view?.reload();$("home").onclick=()=>showTab(activeId);
 $("bookmarkCurrent").onclick=()=>{const t=current();if(t?.url&&!bookmarks.some(x=>x.url===t.url)){bookmarks.push({url:t.url,title:t.title});localStorage.setItem("dragon-bookmarks",JSON.stringify(bookmarks));$("bookmarkCurrent").textContent="★"}};
-document.querySelectorAll(".side[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll(".speed-dial button").forEach(b=>b.onclick=()=>navigate(b.dataset.url));
+document.querySelectorAll(".side[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll(".speed-dial button[data-url]").forEach(b=>b.onclick=()=>navigate(b.dataset.url));
+$("addSpeedDial").onclick=addQuickAccess;$("sidebarToggle").onclick=()=>document.querySelector(".app").classList.toggle("sidebar-collapsed");$("geminiToggle").onclick=toggleGemini;$("splitToggle").onclick=toggleSplit;renderQuickAccess();
 window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="l"){$("address").focus();$("address").select()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="t"){e.preventDefault();createTab();sound("tab")}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="w"){e.preventDefault();closeTab(activeId)}if(e.key.length===1&&!e.ctrlKey&&!e.metaKey)sound("key")});
 const saved=localStorage.getItem("dragon-active-theme");if(saved){try{loadTheme(JSON.parse(saved))}catch{}}
 applyAccessibility();
