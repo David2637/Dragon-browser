@@ -96,15 +96,21 @@ async function promptForUpdate(info){
     }
   }finally{updatePromptOpen=false;}
 }
-function checkForUpdates(){
-  if(!app.isPackaged)return;
-  if(process.platform==="linux"&&!process.env.APPIMAGE)return;
-  autoUpdater.checkForUpdates().catch(()=>{});
+function publishUpdateStatus(status){
+  if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send("dragon:updates:status",status);
 }
+async function checkForUpdates(){
+  if(!app.isPackaged)return {ok:false,error:"Update checks are only available in the installed version of Dragon Browser."};
+  if(process.platform==="linux"&&!process.env.APPIMAGE)return {ok:false,error:"Automatic update checks are not supported by this Linux package."};
+  publishUpdateStatus({state:"checking"});
+  try{await autoUpdater.checkForUpdates();return {ok:true};}
+  catch(error){const message=error?.message||"The update check failed.";publishUpdateStatus({state:"error",message});return {ok:false,error:message};}
+}
+ipcMain.handle("dragon:updates:check",()=>checkForUpdates());
 autoUpdater.autoDownload=false;
 autoUpdater.autoInstallOnAppQuit=true;
-autoUpdater.on("update-available",info=>{availableUpdate=info;promptForUpdate(info);});
-autoUpdater.on("update-not-available",()=>{availableUpdate=null;});
+autoUpdater.on("update-available",info=>{availableUpdate=info;publishUpdateStatus({state:"available",version:info.version});promptForUpdate(info);});
+autoUpdater.on("update-not-available",()=>{availableUpdate=null;publishUpdateStatus({state:"latest"});});
 autoUpdater.on("update-downloaded",async info=>{
   const choice=await dialog.showMessageBox({
     type:"info",
@@ -118,7 +124,7 @@ autoUpdater.on("update-downloaded",async info=>{
   });
   if(choice.response===0)autoUpdater.quitAndInstall();
 });
-autoUpdater.on("error",error=>{console.error("Dragon Browser updater:",error?.message||error);});
+autoUpdater.on("error",error=>{console.error("Dragon Browser updater:",error?.message||error);publishUpdateStatus({state:"error",message:error?.message||"The update check failed."});});
 
 
 function installWebContextMenus(){
