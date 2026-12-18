@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id);
 const isElectron=/ electron\//i.test(navigator.userAgent);
-const API=localStorage.getItem("dragon-market-api")||"http://localhost:3030";
+const DEFAULT_MARKETPLACE_API="https://dragon-themes-api.davidmoffat305.workers.dev";
+const API=(localStorage.getItem("dragon-market-api")||DEFAULT_MARKETPLACE_API).replace(/\/$/,"");
 let tabs=[],activeId=null,nextId=1;
 let bookmarks=JSON.parse(localStorage.getItem("dragon-bookmarks")||"[]");
 let historyItems=JSON.parse(localStorage.getItem("dragon-history")||"[]");
@@ -55,7 +56,7 @@ function renderStudio(){const p=$("pagePanel");p.innerHTML=`<h2>Customise Dragon
  $("importTheme").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=JSON.parse(await f.text());if(t.music)t.musicEnabled=true;loadTheme(t);$("status").textContent="Imported "+(t.name||"theme")}catch{$("status").textContent="That theme pack could not be read"}};
 }
 function renderCommunity(){const p=$("pagePanel");p.innerHTML=`<h2>Dragon Community</h2><p class="subtext">Share your creations so other Dragon users can discover and install them. Community sharing needs a hosted Dragon Marketplace server. Run the included server and enter its address below.</p>
-<div class="card"><h3>Marketplace connection</h3><label class="field">Marketplace server URL<input id="marketUrl" value="${escapeHtml(localStorage.getItem("dragon-market-api")||"http://localhost:3030")}"></label><div class="actions"><button class="primary" id="connectMarket">Connect</button><button class="secondary" id="refreshMarket">Refresh packs</button></div><p class="subtext">For a public community, deploy the included server to a host and use its HTTPS address here.</p></div>
+<div class="card"><h3>Marketplace connection</h3><label class="field">Marketplace server URL<input id="marketUrl" value="${escapeHtml(localStorage.getItem("dragon-market-api")||DEFAULT_MARKETPLACE_API)}"></label><div class="actions"><button class="primary" id="connectMarket">Connect</button><button class="secondary" id="refreshMarket">Refresh packs</button></div><p class="subtext">Dragon Browser uses the shared Dragon Themes cloud marketplace by default. You can enter another compatible server address if you run your own.</p></div>
 <div class="card"><h3>Publish your theme</h3><label class="field">Creator name<input id="creator" maxlength="32" placeholder="Your display name"></label><label class="field">Description<textarea id="description" maxlength="240" rows="2" placeholder="Describe your theme"></textarea></label><button class="primary" id="publishTheme">Upload current theme</button><p class="subtext">Only publish content you created or have permission to share. The server limits file size and accepts image/audio assets.</p></div>
 <h3>Community packs</h3><div id="marketPacks" class="card-grid"><p class="subtext">Connect to a marketplace server to load shared packs.</p></div>`;
  $("connectMarket").onclick=()=>{localStorage.setItem("dragon-market-api",$("marketUrl").value.replace(/\/$/,""));$("status").textContent="Marketplace address saved";fetchPacks()};
