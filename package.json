@@ -36,7 +36,8 @@
       "index.html",
       "src/**/*",
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "assets/**/*"
     ],
     "win": {
       "target": [
@@ -47,7 +48,8 @@
           ]
         }
       ],
-      "artifactName": "Dragon-Browser-Setup-${version}.${ext}"
+      "artifactName": "Dragon-Browser-Setup-${version}.${ext}",
+      "icon": "assets/dragon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -60,7 +62,10 @@
       "menuCategory": "Dragon Software",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
-      "uninstallDisplayName": "Dragon Browser"
+      "uninstallDisplayName": "Dragon Browser",
+      "installerIcon": "assets/dragon.ico",
+      "uninstallerIcon": "assets/dragon.ico",
+      "installerHeaderIcon": "assets/dragon.ico"
     },
     "mac": {
       "target": [
