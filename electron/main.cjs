@@ -56,6 +56,52 @@ ipcMain.handle("dragon:downloads:open",async(_event,id)=>{const d=downloads.find
 ipcMain.handle("dragon:downloads:show",(_event,id)=>{const d=downloads.find(x=>x.id===id);if(!d||!fs.existsSync(d.path))return {ok:false,error:"That downloaded file could not be found."};shell.showItemInFolder(d.path);return {ok:true};});
 ipcMain.handle("dragon:downloads:cancel",(_event,id)=>{const item=downloadItems.get(id);if(!item)return {ok:false,error:"This download is no longer active."};item.cancel();return {ok:true};});
 
+const extensionsFile=()=>path.join(app.getPath("userData"),"extensions.json");
+let installedExtensions=[];
+function saveExtensions(){try{fs.writeFileSync(extensionsFile(),JSON.stringify(installedExtensions,null,2));}catch(_){}}
+function readExtensions(){try{const value=JSON.parse(fs.readFileSync(extensionsFile(),"utf8"));return Array.isArray(value)?value:[];}catch(_){return [];}}
+function readExtensionManifest(folder){
+  const manifestPath=path.join(folder,"manifest.json");
+  if(!fs.existsSync(manifestPath))throw new Error("Choose an unpacked extension folder containing manifest.json.");
+  const manifest=JSON.parse(fs.readFileSync(manifestPath,"utf8"));
+  if(![2,3].includes(manifest.manifest_version)||!manifest.name||!manifest.version)throw new Error("This extension has an invalid or unsupported manifest.");
+  return manifest;
+}
+async function loadSavedExtensions(){
+  installedExtensions=[];
+  for(const saved of readExtensions()){
+    try{
+      const manifest=readExtensionManifest(saved.path);
+      const loaded=await session.defaultSession.extensions.loadExtension(saved.path);
+      installedExtensions.push({id:loaded.id,name:manifest.name,version:manifest.version,path:saved.path});
+    }catch(error){console.warn("Could not load Dragon extension:",error?.message||error);}
+  }
+  saveExtensions();
+}
+ipcMain.handle("dragon:extensions:list",()=>installedExtensions.map(({id,name,version})=>({id,name,version})));
+ipcMain.handle("dragon:extensions:add",async()=>{
+  const choice=await dialog.showOpenDialog(mainWindow,{title:"Choose an unpacked browser extension folder",properties:["openDirectory"]});
+  if(choice.canceled||!choice.filePaths?.[0])return {ok:false,cancelled:true};
+  const folder=path.resolve(choice.filePaths[0]);
+  try{
+    const manifest=readExtensionManifest(folder);
+    if(installedExtensions.some(item=>item.path===folder))return {ok:false,error:"That extension is already installed."};
+    const loaded=await session.defaultSession.extensions.loadExtension(folder);
+    installedExtensions.push({id:loaded.id,name:manifest.name,version:manifest.version,path:folder});
+    saveExtensions();
+    return {ok:true,extensions:installedExtensions.map(({id,name,version})=>({id,name,version}))};
+  }catch(error){return {ok:false,error:error?.message||"Could not install this extension."};}
+});
+ipcMain.handle("dragon:extensions:remove",(_event,id)=>{
+  const item=installedExtensions.find(extension=>extension.id===id);
+  if(!item)return {ok:false,error:"That extension is not installed."};
+  try{session.defaultSession.extensions.removeExtension(id);}catch(error){return {ok:false,error:error?.message||"Could not disable this extension."};}
+  installedExtensions=installedExtensions.filter(extension=>extension.id!==id);
+  saveExtensions();
+  return {ok:true,extensions:installedExtensions.map(({id,name,version})=>({id,name,version}))};
+});
+
+
 function readUpdatePrefs(){
   try{return JSON.parse(fs.readFileSync(updatePrefsPath(),"utf8"))||{};}catch(_){return {};}
 }
@@ -237,9 +283,10 @@ ipcMain.handle("dragon:uninstall",()=>{
   return {ok:false,error:"Use your operating system's software manager to uninstall Dragon Browser."};
 });
 
-app.whenReady().then(()=>{
+app.whenReady().then(async()=>{
   session.defaultSession.setPermissionRequestHandler((_wc,permission,callback)=>callback(["fullscreen","media","geolocation","notifications"].includes(permission)));
   installWebContextMenus();
+  await loadSavedExtensions();
   createWindow();
   setupDownloads();
   setTimeout(()=>{checkForUpdates();scheduleUpdateReminder();},20000);
