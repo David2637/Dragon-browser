@@ -1,6 +1,6 @@
 # Dragon Browser
 
-Cross-platform desktop build of Dragon Browser for Windows, macOS and Linux. It uses Electron's bundled Chromium runtime and includes the red/black interface, tabs, address/search bar, bookmarks/history, Customise Studio and the optional community theme marketplace client/server.
+Cross-platform desktop build of Dragon Browser for Windows, macOS and Linux. It uses Electron's bundled Chromium runtime and includes the red/black interface, tabs, address/search bar, bookmarks/history, Customise Studio, compatible Chromium extension loading and the optional community theme marketplace client/server.
 
 ## Requirements
 
@@ -33,7 +33,7 @@ When the build completes, find the installer in the `release` folder. It will be
 
 You need to build on Windows for the most reliable Windows installer output. This ZIP is source code, not a precompiled EXE installer.
 
-## Community theme sharing
+## Browser extensions\n\nOpen **Extensions** in the sidebar and choose **Add extension folder**. Select an extracted extension directory containing `manifest.json`. Dragon Browser remembers the folder and loads the extension on future launches. Packed `.crx` files and direct Chrome Web Store installation are not supported. Electron supports only a subset of Chrome extension APIs, so many extensions may not work; only install extensions from sources you trust.\n\n## Community theme sharing
 
 To test a local marketplace server, open a second Command Prompt in the project folder and run:
 
