@@ -33,6 +33,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Prepare Dragon Browser Windows icon
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path assets | Out-Null
+          $iconBase64 = (Get-Content .github/dragon.ico.b64 -Raw).Trim()
+          [System.IO.File]::WriteAllBytes("assets/dragon.ico", [System.Convert]::FromBase64String($iconBase64))
+
       - name: Build installer and updater metadata
         run: npm run dist -- --publish never
 
