@@ -17,7 +17,17 @@ function applyAccessibility(){
 }
 function saveAccessibility(){localStorage.setItem("dragon-accessibility",JSON.stringify(accessibility));applyAccessibility()}
 
-function normalise(v){v=v.trim();if(!v)return null;if(/^(https?:\/\/|file:\/\/)/i.test(v))return v;if(/^[\w.-]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(v))return "https://"+v;return "https://www.google.com/search?q="+encodeURIComponent(v)}
+const SEARCH_ENGINES={
+ google:"https://www.google.com/search?q=",
+ bing:"https://www.bing.com/search?q=",
+ duckduckgo:"https://duckduckgo.com/?q=",
+ yahoo:"https://search.yahoo.com/search?p=",
+ brave:"https://search.brave.com/search?q=",
+ ecosia:"https://www.ecosia.org/search?q="
+};
+let searchEngine=localStorage.getItem("dragon-search-engine")||"google";
+if(!SEARCH_ENGINES[searchEngine])searchEngine="google";
+function normalise(v){v=v.trim();if(!v)return null;if(/^(https?:\/\/|file:\/\/)/i.test(v))return v;if(/^[\w.-]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(v))return "https://"+v;return SEARCH_ENGINES[searchEngine]+encodeURIComponent(v)}
 function current(){return tabs.find(t=>t.id===activeId)}
 function createTab(url=null){const t={id:nextId++,title:"New Tab",url:null,view:null};tabs.push(t);activeId=t.id;
  if(isElectron){const v=document.createElement("webview");v.setAttribute("allowpopups","");v.setAttribute("webpreferences","contextIsolation=yes,sandbox=yes,nodeIntegration=no");v.src=url||"about:blank";v.addEventListener("page-title-updated",e=>{t.title=e.title||"Page";renderTabs()});v.addEventListener("did-navigate",e=>{t.url=e.url;if(e.url!=="about:blank")saveHistory(e.url,t.title);updateAddress()});v.addEventListener("did-navigate-in-page",e=>{t.url=e.url;updateAddress()});t.view=v;$("webviewHost").append(v)}
@@ -118,7 +128,10 @@ function renderSettings(){
  <label class="field"><span><input id="accessUnderlinedLinks" type="checkbox"> Underline links</span><span class="subtext">Make links easier to identify.</span></label>
  <label class="field"><span><input id="accessStrongFocus" type="checkbox"> Strong keyboard focus indicator</span><span class="subtext">Show a bright outline around the control selected by keyboard.</span></label>
  <div class="actions"><button class="secondary" id="resetAccessibility">Reset accessibility settings</button></div></div>
- <div class="card"><h3>Search</h3><p class="subtext">Dragon currently uses Google for searches typed into the address bar.</p></div><div class="card"><h3>Privacy and security</h3><p class="subtext">This is an early project build. Do not use it for sensitive browsing until security, sandboxing, updates and privacy controls have been fully reviewed.</p></div>${isElectron?uninstallCard:""}`;
+ <div class="card"><h3>Search engine</h3><p class="subtext">Choose which search engine Dragon Browser uses when you type a search or question into the address bar. This setting is saved on this browser profile.</p><label class="field" for="searchEngine">Default search engine<select id="searchEngine"><option value="google">Google</option><option value="bing">Microsoft Bing</option><option value="duckduckgo">DuckDuckGo</option><option value="yahoo">Yahoo</option><option value="brave">Brave Search</option><option value="ecosia">Ecosia</option></select></label><p class="subtext" id="searchEngineStatus" aria-live="polite"></p></div><div class="card"><h3>Privacy and security</h3><p class="subtext">This is an early project build. Do not use it for sensitive browsing until security, sandboxing, updates and privacy controls have been fully reviewed.</p></div>${isElectron?uninstallCard:""}`;
+ $("searchEngine").value=searchEngine;
+ $("searchEngine").onchange=()=>{searchEngine=$("searchEngine").value;if(!SEARCH_ENGINES[searchEngine])searchEngine="google";localStorage.setItem("dragon-search-engine",searchEngine);$("searchEngineStatus").textContent="Default search engine changed to "+$("searchEngine").selectedOptions[0].text+".";
+ };
  $("accessFontSize").value=accessibility.fontSize;
  for(const [id,key] of [["accessHighContrast","highContrast"],["accessReducedMotion","reducedMotion"],["accessUnderlinedLinks","underlinedLinks"],["accessStrongFocus","strongFocus"]]){
   $(id).checked=!!accessibility[key];$(id).onchange=()=>{accessibility[key]=$(id).checked;saveAccessibility()};
