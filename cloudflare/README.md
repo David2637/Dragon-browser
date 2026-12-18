@@ -19,8 +19,7 @@ This service replaces the prototype Express/JSON-file marketplace backend with C
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
 4. The deployment workflow uses Wrangler's resource provisioning from `wrangler.jsonc` to create the D1 database and R2 bucket on first deployment. If Cloudflare asks you to enable R2, enable it in the dashboard first.
-5. Open **Settings → Secrets and variables → Actions** again and add a third secret named `DRAGON_THEMES_ADMIN_TOKEN` with a long, randomly generated value. This is the moderation password; keep it private.
-6. In Cloudflare, open **Workers & Pages → dragon-themes-api → Settings → Variables and Secrets** and add `ADMIN_TOKEN` as a secret with the exact same value. This secret is not needed by the public website.
+5. Add a third GitHub Actions secret named `DRAGON_THEMES_ADMIN_TOKEN` with a long, randomly generated value. The deployment workflow securely copies it into the Worker as `ADMIN_TOKEN`. Keep it private.
 
 After the GitHub Actions deployment succeeds, the API address will be:
 
