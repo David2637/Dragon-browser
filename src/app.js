@@ -242,4 +242,9 @@ $("addSpeedDial").onclick=addQuickAccess;$("sidebarToggle").onclick=()=>document
 window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="l"){$("address").focus();$("address").select()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="t"){e.preventDefault();createTab();sound("tab")}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="w"){e.preventDefault();closeTab(activeId)}if(e.key.length===1&&!e.ctrlKey&&!e.metaKey)sound("key")});
 const saved=localStorage.getItem("dragon-active-theme");if(saved){try{loadTheme(JSON.parse(saved))}catch{}}
 applyAccessibility();
+const versionLabel=$("appVersion");
+if(versionLabel){
+ const showVersion=version=>{if(versionLabel)versionLabel.textContent="VERSION "+version};
+ if(window.dragon?.getVersion)window.dragon.getVersion().then(showVersion).catch(()=>{});
+}
 createTab();
