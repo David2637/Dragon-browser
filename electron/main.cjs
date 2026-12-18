@@ -122,7 +122,7 @@ function showUpdateWindow(state,info={}){
     updateWindow.webContents.send("dragon:update-window:state",{state,version:info.version||availableUpdate?.version||"",progress:info});
     updateWindow.show();updateWindow.focus();return;
   }
-  updateWindow=new BrowserWindow({width:540,height:500,minWidth:500,minHeight:460,resizable:false,frame:false,backgroundColor:"#0b090d",parent:mainWindow&&!mainWindow.isDestroyed()?mainWindow:undefined,modal:!!(mainWindow&&!mainWindow.isDestroyed()),show:false,webPreferences:{preload:path.join(__dirname,"update-preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  updateWindow=new BrowserWindow({width:540,height:500,minWidth:500,minHeight:460,resizable:false,frame:false,backgroundColor:"#0b090d",parent:mainWindow&&!mainWindow.isDestroyed()?mainWindow:undefined,modal:false,show:false,webPreferences:{preload:path.join(__dirname,"update-preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
   updateWindow.loadFile(path.join(__dirname,"update.html"));
   updateWindow.once("ready-to-show",()=>{if(!updateWindow.isDestroyed()){updateWindow.show();updateWindow.webContents.send("dragon:update-window:state",{state,version:info.version||availableUpdate?.version||"",progress:info});}});
   updateWindow.on("closed",()=>{updateWindow=null;updatePromptOpen=false;});
