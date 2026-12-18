@@ -14,42 +14,34 @@ concurrency:
 
 jobs:
   build-windows:
-    name: Build Windows installer
+    name: Build and publish Windows update
     runs-on: windows-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Set version for this build
+
+      - name: Set a unique version for this release
         shell: bash
         run: |
           node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version='1.1.'+process.env.GITHUB_RUN_NUMBER;fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
+
       - name: Install dependencies
         run: npm install
-      - name: Build Windows installer
-        run: npm run dist -- --publish never
-      - name: Upload Windows installer artifact
+
+      - name: Build and publish installer plus updater metadata
+        run: npm run dist -- --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload a copy of the installer as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: Dragon-Browser-Windows-Installer
-          path: release/*
+          path: release/*.exe
           if-no-files-found: error
           retention-days: 30
-      - name: Publish direct Windows installer download
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Dragon Browser for Windows
-          target_commitish: ${{ github.sha }}
-          make_latest: true
-          overwrite_files: true
-          fail_on_unmatched_files: true
-          files: release/*
-          body: |
-            Windows 64-bit installer for Dragon Browser.
-            Download the .exe installer and run it to install or update Dragon Browser.
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
