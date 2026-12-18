@@ -2,6 +2,7 @@ const {contextBridge,ipcRenderer}=require("electron");
 
 contextBridge.exposeInMainWorld("dragon",{
   platform:process.platform,
+  getVersion:()=>ipcRenderer.invoke("dragon:app-version"),
   uninstall:()=>ipcRenderer.invoke("dragon:uninstall"),
   checkForUpdates:()=>ipcRenderer.invoke("dragon:updates:check"),
   onUpdateStatus:callback=>{const listener=(_event,status)=>callback(status);ipcRenderer.on("dragon:updates:status",listener);return ()=>ipcRenderer.removeListener("dragon:updates:status",listener)},
