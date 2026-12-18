@@ -36,9 +36,39 @@ jobs:
       - name: Prepare Dragon Browser Windows icon
         shell: pwsh
         run: |
+          Add-Type -AssemblyName System.Drawing
           New-Item -ItemType Directory -Force -Path assets | Out-Null
-          $iconBase64 = (Get-Content .github/dragon.ico.b64 -Raw).Trim()
-          [System.IO.File]::WriteAllBytes("assets/dragon.ico", [System.Convert]::FromBase64String($iconBase64))
+          $bitmap = New-Object System.Drawing.Bitmap(256, 256)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $graphics.Clear([System.Drawing.Color]::Transparent)
+          $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+          $path.AddArc(12, 12, 64, 64, 180, 90)
+          $path.AddArc(180, 12, 64, 64, 270, 90)
+          $path.AddArc(180, 180, 64, 64, 0, 90)
+          $path.AddArc(12, 180, 64, 64, 90, 90)
+          $path.CloseFigure()
+          $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 225, 35, 52))
+          $graphics.FillPath($brush, $path)
+          $font = New-Object System.Drawing.Font("Segoe UI", 174, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+          $textBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+          $format = New-Object System.Drawing.StringFormat
+          $format.Alignment = [System.Drawing.StringAlignment]::Center
+          $format.LineAlignment = [System.Drawing.StringAlignment]::Center
+          $graphics.DrawString("D", $font, $textBrush, (New-Object System.Drawing.RectangleF(0, -5, 256, 256)), $format)
+          $hIcon = $bitmap.GetHicon()
+          $icon = [System.Drawing.Icon]::FromHandle($hIcon)
+          $stream = [System.IO.File]::Create("assets/dragon.ico")
+          $icon.Save($stream)
+          $stream.Dispose()
+          $icon.Dispose()
+          $format.Dispose()
+          $textBrush.Dispose()
+          $font.Dispose()
+          $brush.Dispose()
+          $path.Dispose()
+          $graphics.Dispose()
+          $bitmap.Dispose()
 
       - name: Build installer and updater metadata
         run: npm run dist -- --publish never
