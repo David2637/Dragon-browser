@@ -14,7 +14,8 @@
   ],
   "r2_buckets": [
     {
-      "binding": "PACKS"
+      "binding": "PACKS",
+      "bucket_name": "dragon-themes-packs"
     }
   ]
 }
