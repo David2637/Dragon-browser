@@ -55,3 +55,7 @@ body{font-size:var(--access-font-size)}
 .speed-dial button.brand-shortcut .site-logo{display:block;width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff;padding:4px;box-sizing:border-box}
 .speed-dial button.brand-shortcut{gap:9px}
 .speed-dial button .custom-shortcut-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#2b171d;color:#ff5a65;font-size:17px}
+
+/* Website logos for user-added Quick Access shortcuts. */
+.speed-dial button .custom-site-logo{display:block;width:34px;height:34px;object-fit:contain;border-radius:9px;background:#fff;padding:4px;box-sizing:border-box}
+.speed-dial button .custom-shortcut-mark[hidden]{display:none}
