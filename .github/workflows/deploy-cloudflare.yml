@@ -29,6 +29,15 @@ jobs:
           node-version: "22"
       - name: Install Wrangler
         run: npm install --no-save wrangler@4
+      - name: Create Cloudflare R2 bucket if needed
+        shell: bash
+        run: |
+          if ! npx wrangler r2 bucket list | grep -Fq "dragon-themes-packs"; then
+            npx wrangler r2 bucket create dragon-themes-packs
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Create Cloudflare resources and deploy Worker
         run: npx wrangler deploy
         env:
