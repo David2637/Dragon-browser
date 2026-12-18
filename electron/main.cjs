@@ -1,4 +1,4 @@
-const {app,BrowserWindow,session,ipcMain,dialog}=require("electron");
+const {app,BrowserWindow,session,ipcMain,dialog,Menu}=require("electron");
 const {autoUpdater}=require("electron-updater");
 const path=require("node:path");
 const fs=require("node:fs");
@@ -120,6 +120,51 @@ autoUpdater.on("update-downloaded",async info=>{
 });
 autoUpdater.on("error",error=>{console.error("Dragon Browser updater:",error?.message||error);});
 
+
+function installWebContextMenus(){
+  app.on("web-contents-created",(_event,contents)=>{
+    if(contents.getType()!=="webview")return;
+    contents.on("context-menu",(event,params)=>{
+      event.preventDefault();
+      const template=[];
+      const add=(label,click,enabled=true)=>template.push({label,click,enabled});
+      if(params.linkURL){
+        add("Open link in new window",()=>shell.openExternal(params.linkURL));
+        add("Copy link address",()=>require("electron").clipboard.writeText(params.linkURL));
+        add("Save link as…",()=>contents.downloadURL(params.linkURL));
+        template.push({type:"separator"});
+      }
+      if(params.srcURL&&(params.mediaType==="image"||params.mediaType==="canvas")){
+        add("Save image as…",()=>contents.downloadURL(params.srcURL));
+        add("Copy image address",()=>require("electron").clipboard.writeText(params.srcURL));
+        template.push({type:"separator"});
+      }
+      if(params.isEditable){
+        add("Undo",()=>contents.undo(),params.editFlags?.canUndo);
+        add("Redo",()=>contents.redo(),params.editFlags?.canRedo);
+        template.push({type:"separator"});
+        add("Cut",()=>contents.cut(),params.editFlags?.canCut);
+        add("Copy",()=>contents.copy(),params.editFlags?.canCopy);
+        add("Paste",()=>contents.paste(),params.editFlags?.canPaste);
+        add("Select all",()=>contents.selectAll());
+      }else if(params.selectionText){
+        add("Copy",()=>contents.copy());
+        add("Search Google for “"+params.selectionText.slice(0,55)+"”",()=>contents.loadURL("https://www.google.com/search?q="+encodeURIComponent(params.selectionText)));
+      }
+      if(params.mediaType==="video"||params.mediaType==="audio"){
+        if(template.length)template.push({type:"separator"});
+        add("Save media as…",()=>contents.downloadURL(params.srcURL),!!params.srcURL);
+      }
+      if(template.length)template.push({type:"separator"});
+      add("Back",()=>contents.goBack(),contents.canGoBack());
+      add("Forward",()=>contents.goForward(),contents.canGoForward());
+      add("Reload",()=>contents.reload());
+      const menu=Menu.buildFromTemplate(template);
+      menu.popup({window:mainWindow&&!mainWindow.isDestroyed()?mainWindow:undefined});
+    });
+  });
+}
+
 function createWindow(){
   const splash=createSplash();
   const win=new BrowserWindow({
@@ -174,6 +219,7 @@ ipcMain.handle("dragon:uninstall",()=>{
 
 app.whenReady().then(()=>{
   session.defaultSession.setPermissionRequestHandler((_wc,permission,callback)=>callback(["fullscreen","media","geolocation","notifications"].includes(permission)));
+  installWebContextMenus();
   createWindow();
   setupDownloads();
   setTimeout(()=>{checkForUpdates();scheduleUpdateReminder();},20000);
