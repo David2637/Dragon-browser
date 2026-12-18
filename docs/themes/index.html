@@ -12,7 +12,7 @@
 <script>
 const $=id=>document.getElementById(id);let packs=[];
 // The marketplace API address is configured here once by Dragon Browser, for every visitor.
-const API_BASE = "";
+const API_BASE = "https://dragon-themes-api.davidmoffat305.workers.dev";
 function api(){return API_BASE.trim().replace(/\/$/,"")}
 function setStatus(t){$("status").textContent=t}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
