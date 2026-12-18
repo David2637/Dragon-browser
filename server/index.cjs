@@ -2,6 +2,7 @@
 const express=require("express");const fs=require("node:fs");const path=require("node:path");const crypto=require("node:crypto");
 const app=express();const PORT=process.env.PORT||3030;const DB=path.join(__dirname,"packs.json");
 app.use(express.json({limit:"18mb"}));
+app.use((req,res,next)=>{const origin=req.headers.origin;const allowed=process.env.CORS_ORIGIN||"*";res.setHeader("Access-Control-Allow-Origin",allowed==="*"? "*":(origin===allowed?allowed:allowed));res.setHeader("Access-Control-Allow-Methods","GET,POST,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");if(req.method==="OPTIONS")return res.sendStatus(204);next()});
 function read(){try{return JSON.parse(fs.readFileSync(DB,"utf8"))}catch{return []}}
 function write(data){fs.writeFileSync(DB,JSON.stringify(data,null,2))}
 const allowedData=(v)=>typeof v==="string"&&v.length<8*1024*1024&&/^data:(image\/(png|jpeg|webp|gif)|audio\/(mpeg|mp3|wav|ogg|webm|mp4|aac|x-wav));base64,/.test(v);
