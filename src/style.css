@@ -50,3 +50,8 @@ body{font-size:var(--access-font-size)}
 .gemini-panel-head button{font-size:20px;line-height:1;padding:5px 11px}
 .gemini-panel webview{display:flex;flex:1;width:100%;height:calc(100% - 48px);background:#fff}
 @media(max-width:650px){.app.sidebar-collapsed .sidebar{width:0}.split-controls{left:8px;right:8px}.split-controls input{width:100%;flex:1}.gemini-panel{width:100%}}
+
+/* Official website favicons used by the built-in Quick Access shortcuts. */
+.speed-dial button.brand-shortcut .site-logo{display:block;width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff;padding:4px;box-sizing:border-box}
+.speed-dial button.brand-shortcut{gap:9px}
+.speed-dial button .custom-shortcut-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#2b171d;color:#ff5a65;font-size:17px}
