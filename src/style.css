@@ -25,3 +25,6 @@ body.access-reduced-motion *,body.access-reduced-motion *::before,body.access-re
 body{font-size:var(--access-font-size)}
 .page-panel .field input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);vertical-align:middle;margin-right:9px}
 .page-panel .field span{display:flex;align-items:center;gap:6px;min-height:30px}
+
+/* Downloads manager */
+.downloads-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}.downloads-list{display:flex;flex-direction:column;gap:10px}.download-item{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#19191f;border:1px solid #302b34;border-radius:10px;padding:13px}.download-info{display:flex;flex-direction:column;gap:5px;min-width:180px;flex:1}.download-info strong{font-size:12px;overflow-wrap:anywhere}.download-info small{font-size:10px;color:#96939d}.download-item progress{width:130px;accent-color:var(--accent)}
