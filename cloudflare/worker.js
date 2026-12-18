@@ -2,6 +2,7 @@ const MAX_BODY = 8 * 1024 * 1024;
 const MAX_ASSET = 2 * 1024 * 1024;
 const ALLOWED_ORIGINS = new Set([
   "https://david2637.github.io",
+  "null",
   "http://localhost:5173",
   "http://127.0.0.1:5173"
 ]);
