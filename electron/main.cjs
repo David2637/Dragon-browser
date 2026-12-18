@@ -123,13 +123,27 @@ autoUpdater.on("error",error=>{console.error("Dragon Browser updater:",error?.me
 
 function installWebContextMenus(){
   app.on("web-contents-created",(_event,contents)=>{
-    if(contents.getType()!=="webview")return;
+    const isPage=contents.getType()==="webview";
     contents.on("context-menu",(event,params)=>{
       event.preventDefault();
       const template=[];
       const add=(label,click,enabled=true)=>template.push({label,click,enabled});
+      if(!isPage){
+        if(params.isEditable){
+          add("Undo",()=>contents.undo(),params.editFlags?.canUndo);
+          add("Redo",()=>contents.redo(),params.editFlags?.canRedo);
+          template.push({type:"separator"});
+          add("Cut",()=>contents.cut(),params.editFlags?.canCut);
+          add("Copy",()=>contents.copy(),params.editFlags?.canCopy);
+          add("Paste",()=>contents.paste(),params.editFlags?.canPaste);
+          add("Select all",()=>contents.selectAll());
+        } else if(params.selectionText) add("Copy",()=>contents.copy());
+        if(!template.length)return;
+        Menu.buildFromTemplate(template).popup({window:mainWindow&&!mainWindow.isDestroyed()?mainWindow:undefined});
+        return;
+      }
       if(params.linkURL){
-        add("Open link in new window",()=>shell.openExternal(params.linkURL));
+        add("Open link",()=>shell.openExternal(params.linkURL));
         add("Copy link address",()=>require("electron").clipboard.writeText(params.linkURL));
         add("Save link as…",()=>contents.downloadURL(params.linkURL));
         template.push({type:"separator"});
