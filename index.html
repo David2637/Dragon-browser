@@ -14,6 +14,7 @@
     <button class="side" data-page="history">◷ <span>History</span></button>
     <button class="side" data-page="downloads">↓ <span>Downloads</span></button>
     <button class="side" data-page="extensions">🧩 <span>Extensions</span></button>
+    <button class="side" id="geminiToggle" type="button">✦ <span>Google Gemini</span></button>
     <div class="side-spacer"></div>
     <button class="side" data-page="studio">✦ <span>Customise</span></button>
     <button class="side" data-page="community">♧ <span>Community</span></button>
@@ -21,10 +22,10 @@
     <small class="sidebar-bottom">BROWSE WITH FIRE</small>
   </aside>
   <main class="main">
-    <header class="topbar"><div class="tabs" id="tabs"></div><button id="newTab" class="new-tab">＋</button><span class="online"><i></i> DRAGON ONLINE</span></header>
+    <header class="topbar"><button id="sidebarToggle" class="new-tab" title="Show or hide sidebar" aria-label="Show or hide sidebar">☰</button><div class="tabs" id="tabs"></div><button id="newTab" class="new-tab">＋</button><span class="online"><i></i> DRAGON ONLINE</span></header>
     <nav class="toolbar">
       <button class="tool" id="back">‹</button><button class="tool" id="forward">›</button><button class="tool" id="reload">↻</button>
-      <button class="tool" id="home">⌂</button>
+      <button class="tool" id="home">⌂</button><button class="tool" id="splitToggle" title="Split screen" aria-label="Split screen">◫</button>
       <form id="addressForm" class="address-form"><span>⌕</span><input id="address" placeholder="Search or enter a web address"><button type="button" id="bookmarkCurrent">☆</button></form>
     </nav>
     <section class="content" id="content">
@@ -32,10 +33,10 @@
         <div class="hero">
           <div class="eyebrow">● YOUR BROWSER. YOUR RULES.</div><h1>DR<span>A</span>GON</h1><p class="tagline">BROWSE WITH FIRE.</p>
           <form id="heroSearch" class="hero-search"><span>⌕</span><input id="heroInput" placeholder="Search the web or enter a URL"><button>GO</button></form>
-          <h3>QUICK ACCESS</h3><div class="speed-dial">
+          <h3>QUICK ACCESS</h3><div class="speed-dial" id="speedDial">
             <button data-url="https://www.google.com"><b>G</b>Google</button><button data-url="https://www.youtube.com"><b>▶</b>YouTube</button>
             <button data-url="https://www.twitch.tv"><b>▣</b>Twitch</button><button data-url="https://discord.com"><b>◉</b>Discord</button>
-            
+            <button id="addSpeedDial" class="add-speed-dial" type="button"><b>＋</b>Add website</button>
           </div>
         </div><footer>DRAGON BROWSER <span>•</span> BUILT FOR YOUR NEXT ADVENTURE</footer>
       </section>
